@@ -233,7 +233,7 @@ function resumeCard(profile) {
     return `
       <h3>Your resume</h3>
       <p class="muted small">Upload your resume so the interviewer can ask about <b>your</b> projects and skills.</p>
-      <div class="dropzone" id="dropzone"><div style="font-size:26px">📄</div><b>Drop your PDF here</b> or click to browse<div class="small muted">PDF, up to 5 MB</div></div>
+      <div class="dropzone" id="dropzone"><div style="font-size:26px">📄</div><button type="button" class="btn">⬆ Upload resume (PDF)</button><div class="small muted" style="margin-top:8px">or drag &amp; drop it here · PDF, up to 5 MB</div></div>
       <input type="file" id="resume-file" accept="application/pdf" hidden />
       <details class="mt small"><summary class="muted" style="cursor:pointer">Or paste resume text</summary>
         <textarea id="resume-text" placeholder="Paste your resume here…" class="mt"></textarea>
@@ -295,9 +295,10 @@ async function renderDashboard() {
   bindResume();
 }
 
-function bindResume() {
+function bindResume(onChange) {
   const card = $("#resume-card");
-  const refresh = (profile) => { state.me.profile = profile; card.innerHTML = resumeCard(profile); bindResume(); };
+  if (!card) return;
+  const refresh = (profile) => { state.me.profile = profile; card.innerHTML = resumeCard(profile); bindResume(onChange); onChange?.(profile); };
   const busy = (text) => { card.innerHTML = `<h3>Your resume</h3><div class="center-load" style="min-height:160px"><div class="spinner dark"></div><div>${text}</div></div>`; };
 
   const upload = async (file) => {
@@ -359,8 +360,9 @@ function renderSetup() {
       </div>
       <div class="grid g2">
         <label class="toggle"><input type="checkbox" id="coding" /> Include a live coding question (Python)</label>
-        <label class="toggle" title="${hasResume ? "" : "Upload a resume on the dashboard first"}"><input type="checkbox" id="use-resume" ${hasResume ? "checked" : "disabled"} /> Ask about my resume ${hasResume ? "" : '<span class="muted small">(no resume uploaded)</span>'}</label>
+        <label class="toggle"><input type="checkbox" id="use-resume" ${hasResume ? "checked" : "disabled"} /> Ask about my resume <span class="muted small" id="no-resume">${hasResume ? "" : "(upload one below)"}</span></label>
       </div>
+      <div class="card" id="resume-card" style="box-shadow:none">${resumeCard(state.me.profile)}</div>
       <label class="field">Job description <span class="hint">(optional: paste one to get questions tailored to it)</span>
         <textarea id="jd" placeholder="e.g. We're hiring a Backend Developer with experience in Python, REST APIs and PostgreSQL…"></textarea></label>
     </div>
@@ -375,6 +377,13 @@ function renderSetup() {
     </div>
     <div class="row mt" style="justify-content:flex-end"><a class="btn ghost" href="#/">Cancel</a><button class="btn lg" id="start">Start interview →</button></div>
   </div>`;
+
+  bindResume((profile) => {
+    const cb = $("#use-resume");
+    cb.disabled = !profile;
+    cb.checked = !!profile;
+    $("#no-resume").textContent = profile ? "" : "(upload one below)";
+  });
 
   $$(".role-card").forEach((b) => b.addEventListener("click", () => {
     form.role = b.dataset.role;
