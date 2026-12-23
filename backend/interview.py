@@ -24,6 +24,19 @@ PERSONAS = {
     "strict": "a demanding senior interviewer at a top tech company who probes for depth and precision",
 }
 
+MODE_LABELS = {"technical": "technical", "behavioral": "behavioral", "mixed": "mixed technical and behavioral",
+               "hr": "HR"}
+
+
+def persona_text(persona: str, mode: str) -> str:
+    base = PERSONAS.get(persona, PERSONAS["neutral"])
+    if mode == "hr":
+        style = {"friendly": "warm, encouraging", "neutral": "professional, neutral",
+                 "strict": "sharp, probing"}.get(persona, "professional")
+        return f"an experienced HR manager with a {style} interviewing style, running the HR round"
+    return base
+
+
 INTRO_QUESTION = {
     "qtype": "behavioral",
     "question": "Let's start with a quick introduction. Tell me about yourself and why you're interested in this role.",
@@ -74,8 +87,19 @@ def _pick(role: str, qtype: str, difficulty: int, skills: list[str], used: set[s
     return _bank_item(choice)
 
 
+def _pending(qtype: str, difficulty: int) -> dict:
+    """An empty slot in the plan that the AI fills in (used when the bank has run out of questions)."""
+    return {"qtype": qtype, "question": "", "key_points": [], "meta": {}, "difficulty": difficulty,
+            "source": "pending", "bank_id": None}
+
+
 def build_plan(role: str, mode: str, difficulty: int, n: int, include_coding: bool,
-               skills: list[str]) -> list[dict]:
+               skills: list[str], placeholders: bool = False) -> list[dict]:
+    """Lay out the interview: intro, then a realistic mix that ends with HR / wrap-up questions.
+
+    With placeholders=True (AI available) the plan always has n questions: slots the bank
+    can't fill are left for the AI to write.
+    """
     used: set[str] = set()
     plan: list[dict] = []
     slots = n
@@ -83,32 +107,63 @@ def build_plan(role: str, mode: str, difficulty: int, n: int, include_coding: bo
         plan.append(dict(INTRO_QUESTION))
         slots -= 1
 
+    n_hr = 0
     if mode == "technical":
         n_tech, n_beh = slots, 0
     elif mode == "behavioral":
         n_tech, n_beh = 0, slots
-    else:
-        n_tech = math.ceil(slots * 0.6)
-        n_beh = slots - n_tech
-    n_code = 1 if include_coding and n_tech > 0 else 0
+    elif mode == "hr":
+        n_tech = 0
+        n_hr = math.ceil(slots * 0.7)
+        n_beh = slots - n_hr
+    else:  # mixed: a full loop; long interviews close with a short HR segment
+        n_hr = round(slots * 0.15) if n >= 12 else 0
+        n_tech = math.ceil((slots - n_hr) * 0.6)
+        n_beh = slots - n_hr - n_tech
+    n_code = 0
+    if include_coding and n_tech > 0:
+        n_code = 2 if n >= 15 else 1
     n_tech -= n_code
 
-    tech = [_pick(role, "technical", difficulty, skills, used) for _ in range(n_tech)]
-    beh = [_pick(role, "behavioral", difficulty, skills, used) for _ in range(n_beh)]
-    code = [_pick(role, "coding", difficulty, skills, used) for _ in range(n_code)]
-    tech, beh, code = [q for q in tech if q], [q for q in beh if q], [q for q in code if q]
+    def pick_many(qtype: str, count: int) -> list[dict]:
+        out = []
+        for i in range(count):
+            # long interviews ramp up: warm-up questions first, harder ones later
+            level = difficulty if count < 6 else max(1, min(3, difficulty - 1 + (3 * i) // count))
+            q = _pick(role, qtype, level, skills, used)
+            if q is None and placeholders and qtype != "coding":
+                q = _pending(qtype, level)
+            if q:
+                out.append(q)
+        return out
 
-    # Interleave: technical warm-up, behavioral in between, coding in the middle.
+    tech = sorted(pick_many("technical", n_tech), key=lambda q: q["difficulty"])
+    beh = pick_many("behavioral", n_beh)
+    hr = pick_many("hr", n_hr)
+    code = pick_many("coding", n_code)
+    # "Do you have any questions for us?" always closes the interview.
+    hr.sort(key=lambda q: q.get("bank_id") == "hr22")
+
     body: list[dict] = []
-    while tech or beh:
-        if tech:
-            body.append(tech.pop(0))
-        if tech:
-            body.append(tech.pop(0))
-        if beh:
-            body.append(beh.pop(0))
-    if code:
-        body.insert(min(len(body), max(1, len(body) // 2)), code[0])
+    if mode == "hr":
+        while hr or beh:
+            for _ in range(2):
+                if hr and not (len(hr) == 1 and beh):
+                    body.append(hr.pop(0))
+            if beh:
+                body.append(beh.pop(0))
+        body.extend(hr)
+    else:
+        while tech or beh:
+            if tech:
+                body.append(tech.pop(0))
+            if tech:
+                body.append(tech.pop(0))
+            if beh:
+                body.append(beh.pop(0))
+        for i, c in enumerate(code):  # coding rounds spread through the middle
+            body.insert(min(len(body), max(1, len(body) * (i + 1) // (len(code) + 1))), c)
+        body.extend(hr)
     plan.extend(body)
     return plan
 
@@ -139,21 +194,22 @@ def _profile_text(profile: dict | None) -> str:
 
 
 async def personalise(plan: list[dict], role: str, difficulty: int, profile: dict | None,
-                      jd: str, persona: str = "neutral") -> list[dict]:
+                      jd: str, persona: str = "neutral", mode: str = "mixed") -> list[dict]:
     """Have the AI write every spoken question (technical + behavioral) for this candidate.
 
     The intro and the coding exercise (which needs runnable test cases) stay from the bank.
     Any slot the AI fails to fill keeps its bank question, so the interview always has a full plan.
     """
     if not llm.is_available():
-        return plan
-    slots = [i for i, q in enumerate(plan) if q["qtype"] in ("technical", "behavioral") and not q["meta"].get("intro")]
+        return [q for q in plan if q["source"] != "pending"]
+    slots = [i for i, q in enumerate(plan)
+             if q["qtype"] in ("technical", "behavioral", "hr") and not q["meta"].get("intro")]
     if not slots:
         return plan
     has_context = bool(profile) or bool(jd.strip())
     wanted = [plan[i]["qtype"] for i in slots]
     data = await llm.chat_json(
-        f"You are {PERSONAS.get(persona, PERSONAS['neutral'])}. You design realistic, high-quality "
+        f"You are {persona_text(persona, mode)}. You design realistic, high-quality "
         "interview question sets, like a real hiring panel would.",
         f"Write {len(slots)} interview questions for a {role} candidate. Difficulty: "
         f"{DIFFICULTY_WORDS.get(difficulty, 'medium')}.\n"
@@ -162,14 +218,19 @@ async def personalise(plan: list[dict], role: str, difficulty: int, profile: dic
         "- Technical questions test core concepts a real interviewer for this role would ask, and probe "
         "understanding (why / how / trade-offs / a concrete scenario), not trivia or definitions.\n"
         "- Behavioral questions ask for a specific past situation (STAR-friendly), relevant to this role.\n"
+        "- HR questions are what an HR round really asks: motivation, why this company/role, strengths and "
+        "weaknesses, career goals, culture fit, handling pressure or conflict, expectations (salary, notice period, "
+        "relocation), and ending with whether the candidate has questions for us.\n"
+        + (f"- This is a long interview ({len(slots)} questions): structure it like a real loop, from warm-up to "
+           "deep-dive to wrap-up, and go progressively deeper on the topics.\n" if len(slots) >= 10 else "")
         + ("- Ground at least half of the questions in something concrete from the resume (a named project, "
            "tool or experience) or in the job description's requirements. Quote the project/tool by name.\n"
            if has_context else "")
         + "- Cover different topics: no two questions about the same thing. Progress from warm-up to deeper.\n"
         "- Spoken style: one or two sentences each, no bullet lists, no code blocks.\n"
         f"RESUME PROFILE: {_profile_text(profile)}\nJOB DESCRIPTION: {jd[:2500] or 'not provided'}\n"
-        'Return JSON: {"questions": [{"type": "technical" | "behavioral", "question": str, '
-        '"from_resume_or_jd": bool, "key_points": [3-5 short strings an ideal answer covers]}]}'
+        'Return JSON: {"questions": [{"type": "technical" | "behavioral" | "hr", "question": str, '
+        '"from_resume_or_jd": bool, "key_points": [3-4 short strings an ideal answer covers]}]}'
     )
     items = (data or {}).get("questions") or []
     for slot, item in zip(slots, items):
@@ -177,7 +238,7 @@ async def personalise(plan: list[dict], role: str, difficulty: int, profile: dic
                        has_context and bool(isinstance(item, dict) and item.get("from_resume_or_jd")))
         if new:
             plan[slot] = new
-    return plan
+    return [q for q in plan if q["source"] != "pending"]
 
 
 def _history(turns: list[dict], limit: int = 4) -> list[dict]:
@@ -186,44 +247,63 @@ def _history(turns: list[dict], limit: int = 4) -> list[dict]:
              "score": t["eval"].get("overall")} for t in done[-limit:]]
 
 
-async def adapt_next(plan: list[dict], next_index: int, role: str, action: str,
+async def adapt_next(plan: list[dict], next_index: int, interview: dict, action: str,
                      turns: list[dict] | None = None, profile: dict | None = None) -> None:
-    """Adaptive difficulty: replace the upcoming question with a harder / easier one.
+    """Go with the flow: (re)write the upcoming question from how the conversation has actually gone.
 
-    With AI, the new question is written on the spot and builds on how the interview has gone so far;
-    otherwise a bank question at the new difficulty is swapped in.
+    With AI, every next question is written live: it bridges naturally from the candidate's last answer,
+    picks up on things they mentioned, and adjusts difficulty (harder / easier). The planned question is
+    used as the topic guide so the interview still covers everything. Without AI, a bank question at the
+    new difficulty is swapped in when the candidate is doing very well or struggling.
     """
-    if action not in ("harder", "easier") or next_index >= len(plan):
+    if next_index >= len(plan):
         return
     upcoming = plan[next_index]
     if upcoming["qtype"] == "coding" or upcoming["meta"].get("intro"):
         return
-    target = upcoming["difficulty"] + (1 if action == "harder" else -1)
-    if not 1 <= target <= 3:
-        return
+    role = interview["role"]
+    target = upcoming["difficulty"] + {"harder": 1, "easier": -1}.get(action, 0)
+    target = max(1, min(3, target))
 
     if llm.is_available():
-        asked = [q["question"] for q in plan] + [t["question"] for t in (turns or [])]
+        asked = [t["question"] for t in (turns or [])]
+        remaining = [q["question"][:120] for q in plan[next_index + 1:]]
+        mood = {"harder": "The candidate is doing very well: make this question noticeably more demanding "
+                          "(edge cases, scale, trade-offs, design decisions).",
+                "easier": "The candidate is struggling: make this question more approachable and "
+                          "confidence-building, still on a useful topic."}.get(action, "Keep a similar level.")
         data = await llm.chat_json(
-            "You are an expert interviewer adapting the interview to the candidate in real time.",
-            f"Role: {role}. The candidate is {'doing very well' if action == 'harder' else 'struggling'}, "
-            f"so write ONE {upcoming['qtype']} question at difficulty {DIFFICULTY_WORDS[target]}.\n"
-            f"It replaces this planned question (keep a similar topic area if sensible): {upcoming['question']}\n"
-            + ("Make it noticeably more demanding: edge cases, scale, trade-offs, or design decisions.\n"
-               if action == "harder" else
-               "Make it more approachable: a concrete, fundamental question that builds confidence.\n")
-            + f"Recent conversation: {json.dumps(_history(turns or []), ensure_ascii=False)}\n"
-            f"Candidate skills: {json.dumps((profile or {}).get('skills', [])[:20])}\n"
-            f"Do NOT repeat or rephrase any of these already-planned questions: {json.dumps(asked, ensure_ascii=False)[:3000]}\n"
-            "Spoken style, one or two sentences.\n"
-            'Return JSON: {"question": str, "key_points": [3-5 short strings an ideal answer covers]}'
+            f"You are {persona_text(interview['persona'], interview['mode'])}, conducting a live "
+            f"{MODE_LABELS.get(interview['mode'], 'mixed')} interview for a {role} role. You speak naturally, "
+            "like a real person in a conversation, not like someone reading from a list.",
+            f"Question {next_index + 1} of {len(plan)}. Write the next thing you say.\n"
+            f"Planned topic for this question ({upcoming['qtype']}): {upcoming['question']}\n"
+            f"Conversation so far (most recent last): {json.dumps(_history(turns or [], 6), ensure_ascii=False)}\n"
+            f"Candidate's skills: {json.dumps((profile or {}).get('skills', [])[:20])}\n"
+            f"{mood} Difficulty: {DIFFICULTY_WORDS[target]}.\n"
+            "Rules:\n"
+            f"- Ask exactly ONE {upcoming['qtype']} question. You may adapt the planned topic to build on something "
+            "the candidate actually said (a tool, project or decision they mentioned), as long as it stays a "
+            f"{upcoming['qtype']} question that's useful to assess.\n"
+            "- Start with a short, natural spoken bridge (max 15 words) from the last answer, e.g. referencing "
+            "what they said. Don't praise or reveal how well they did. Don't say 'next question'.\n"
+            f"- Don't repeat or rephrase anything already asked: {json.dumps(asked, ensure_ascii=False)[:3000]}\n"
+            f"- Don't steal topics planned for later: {json.dumps(remaining, ensure_ascii=False)[:1500]}\n"
+            '- Return JSON: {"bridge": str, "question": str, "key_points": [3-4 short strings an ideal answer covers]}'
         )
-        new = _ai_item(data or {}, upcoming["qtype"], target, False)
+        new = _ai_item(data or {}, upcoming["qtype"], target, bool(upcoming["meta"].get("personalised")))
         if new:
-            new["meta"]["adapted"] = action
+            bridge = str((data or {}).get("bridge", "")).strip()
+            if bridge and not new["question"].lower().startswith(bridge.lower()[:20]):
+                new["question"] = f"{bridge} {new['question']}"[:600]
+            new["meta"]["flow"] = True
+            if action in ("harder", "easier") and target != upcoming["difficulty"]:
+                new["meta"]["adapted"] = action
             plan[next_index] = new
             return
 
+    if action not in ("harder", "easier") or target == upcoming["difficulty"]:
+        return
     used = {q["bank_id"] for q in plan if q.get("bank_id")}
     pool = [q for q in _candidates(role, upcoming["qtype"], used) if q["difficulty"] == target]
     if pool:
@@ -236,7 +316,8 @@ async def adapt_next(plan: list[dict], next_index: int, role: str, action: str,
 
 EVAL_SYSTEM = """You are {persona}, interviewing a candidate for a {role} position.
 Evaluate the candidate's answer fairly, using this rubric (integer 1-5 each):
-- correctness: technically accurate (behavioral: follows Situation-Task-Action-Result with real substance; coding: works and is sound)
+- correctness: technically accurate (behavioral: follows Situation-Task-Action-Result with real substance; coding: works and is sound;
+  hr: honest, professional, well-judged answer an HR manager would be happy with, no red flags)
 - depth: goes beyond the surface: reasoning, trade-offs, examples, edge cases
 - clarity: well structured, concise, easy to follow when spoken
 - relevance: actually answers the question that was asked
@@ -316,7 +397,7 @@ async def evaluate(interview: dict, turn: dict, answer: str, metrics: dict, codi
         if coding:
             payload["code"] = coding.get("code", "")[:6000]
             payload["tests_passed"] = f"{coding.get('tests_passed', 0)}/{coding.get('tests_total', 0)}"
-        system = EVAL_SYSTEM.format(persona=PERSONAS.get(interview["persona"], PERSONAS["neutral"]),
+        system = EVAL_SYSTEM.format(persona=persona_text(interview["persona"], interview.get("mode", "mixed")),
                                     role=interview["role"])
         result = _valid_eval(await llm.chat_json(system, json.dumps(payload, ensure_ascii=False) + "\n\n" + EVAL_SCHEMA))
 

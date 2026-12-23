@@ -1,212 +1,1907 @@
 {
-  "roles": ["Software Engineer", "Frontend Developer", "Backend Developer", "Data Analyst", "Data Scientist / ML Engineer"],
+  "roles": [
+    "Software Engineer",
+    "Frontend Developer",
+    "Backend Developer",
+    "Data Analyst",
+    "Data Scientist / ML Engineer"
+  ],
   "questions": [
-    {"id": "se1", "type": "technical", "roles": ["Software Engineer", "Backend Developer"], "difficulty": 1, "tags": ["oop", "java", "python"],
-     "question": "What are the four pillars of object-oriented programming? Give a short example of each.",
-     "key_points": ["Encapsulation: hiding internal state behind methods", "Abstraction: exposing only essential behaviour", "Inheritance: reusing behaviour from a parent class", "Polymorphism: same interface, different implementations"]},
-    {"id": "se2", "type": "technical", "roles": ["Software Engineer", "Backend Developer"], "difficulty": 1, "tags": ["data structures"],
-     "question": "What is the difference between an array and a linked list, and when would you choose each?",
-     "key_points": ["Array has contiguous memory and O(1) index access", "Linked list has O(1) insertion and deletion at known nodes", "Linked list access is O(n)", "Arrays are cache friendly"]},
-    {"id": "se3", "type": "technical", "roles": ["Software Engineer", "Backend Developer"], "difficulty": 2, "tags": ["data structures", "algorithms"],
-     "question": "How does a hash map work internally, and what happens when two keys collide?",
-     "key_points": ["Hash function maps key to bucket index", "Average O(1) lookup and insert", "Collisions handled by chaining or open addressing", "Resizing or rehashing when load factor grows"]},
-    {"id": "se4", "type": "technical", "roles": ["Software Engineer", "Backend Developer"], "difficulty": 2, "tags": ["operating systems"],
-     "question": "Explain the difference between a process and a thread.",
-     "key_points": ["Process has its own memory space", "Threads share memory within a process", "Threads are lighter to create and switch", "Shared memory needs synchronization to avoid race conditions"]},
-    {"id": "se5", "type": "technical", "roles": ["Software Engineer", "Backend Developer"], "difficulty": 3, "tags": ["operating systems", "concurrency"],
-     "question": "What is a deadlock? What conditions cause it and how can it be prevented?",
-     "key_points": ["Threads waiting on each other forever", "Four conditions: mutual exclusion, hold and wait, no preemption, circular wait", "Prevent with consistent lock ordering", "Timeouts or deadlock detection"]},
-    {"id": "se6", "type": "technical", "roles": ["Software Engineer", "Backend Developer"], "difficulty": 2, "tags": ["git"],
-     "question": "Explain the difference between git merge and git rebase. When would you use each?",
-     "key_points": ["Merge creates a merge commit and preserves history", "Rebase rewrites commits onto a new base for linear history", "Don't rebase shared or public branches", "Rebase for cleaning local feature branches"]},
-    {"id": "se7", "type": "technical", "roles": ["Software Engineer", "Backend Developer", "Frontend Developer"], "difficulty": 1, "tags": ["networking"],
-     "question": "What happens, step by step, when you type a URL into a browser and press Enter?",
-     "key_points": ["DNS resolution to IP address", "TCP connection and TLS handshake", "HTTP request and server response", "Browser parses HTML, loads CSS and JS, renders the page"]},
-    {"id": "se8", "type": "technical", "roles": ["Software Engineer"], "difficulty": 3, "tags": ["system design"],
-     "question": "How would you design a URL shortener like a link-shortening service? Focus on the key components.",
-     "key_points": ["Generate unique short codes (base62, counter or hash)", "Database mapping short code to long URL", "Caching popular links for fast redirects", "Scaling: load balancing, replication, handling collisions"]},
-    {"id": "se9", "type": "technical", "roles": ["Software Engineer", "Backend Developer"], "difficulty": 2, "tags": ["algorithms"],
-     "question": "Explain Big-O notation. What is the time complexity of binary search and why?",
-     "key_points": ["Big-O describes growth of time or space with input size", "Worst-case upper bound", "Binary search is O(log n)", "Search space halves each step; requires sorted input"]},
-    {"id": "se10", "type": "technical", "roles": ["Software Engineer", "Backend Developer"], "difficulty": 3, "tags": ["testing"],
-     "question": "How do you decide what to unit test versus integration test in a project?",
-     "key_points": ["Unit tests isolate single functions with mocks", "Integration tests check components working together", "Test pyramid: many unit tests, fewer integration and end-to-end", "Focus on business logic and edge cases"]},
-
-    {"id": "fe1", "type": "technical", "roles": ["Frontend Developer"], "difficulty": 1, "tags": ["javascript"],
-     "question": "What is the difference between let, const and var in JavaScript?",
-     "key_points": ["var is function scoped and hoisted", "let and const are block scoped", "const cannot be reassigned but objects can be mutated", "Temporal dead zone for let and const"]},
-    {"id": "fe2", "type": "technical", "roles": ["Frontend Developer"], "difficulty": 2, "tags": ["javascript"],
-     "question": "Explain the JavaScript event loop. How do promises and setTimeout interact?",
-     "key_points": ["Single threaded call stack", "Callbacks wait in task queue", "Promises use the microtask queue", "Microtasks run before the next macrotask like setTimeout"]},
-    {"id": "fe3", "type": "technical", "roles": ["Frontend Developer"], "difficulty": 2, "tags": ["react"],
-     "question": "How does React's virtual DOM and reconciliation work, and why do list items need keys?",
-     "key_points": ["Virtual DOM is an in-memory representation", "Diffing compares old and new trees", "Only changed nodes update the real DOM", "Keys identify list items so React reuses them correctly"]},
-    {"id": "fe4", "type": "technical", "roles": ["Frontend Developer"], "difficulty": 2, "tags": ["react"],
-     "question": "When would you use useEffect, and what are common mistakes people make with it?",
-     "key_points": ["Side effects like data fetching and subscriptions", "Dependency array controls when it runs", "Cleanup function to avoid leaks", "Missing dependencies or infinite loops from state updates"]},
-    {"id": "fe5", "type": "technical", "roles": ["Frontend Developer"], "difficulty": 1, "tags": ["css", "html"],
-     "question": "Explain the CSS box model and the difference between flexbox and grid.",
-     "key_points": ["Content, padding, border, margin", "box-sizing border-box", "Flexbox is one-dimensional layout", "Grid is two-dimensional rows and columns"]},
-    {"id": "fe6", "type": "technical", "roles": ["Frontend Developer"], "difficulty": 3, "tags": ["performance", "react"],
-     "question": "A web page loads slowly. How would you find and fix the performance problems?",
-     "key_points": ["Measure with Lighthouse or DevTools performance tab", "Reduce bundle size: code splitting, lazy loading", "Optimise images and use caching or CDN", "Avoid unnecessary re-renders and long main-thread tasks"]},
-    {"id": "fe7", "type": "technical", "roles": ["Frontend Developer"], "difficulty": 3, "tags": ["security", "javascript"],
-     "question": "What are XSS and CSRF attacks, and how do you protect a frontend against them?",
-     "key_points": ["XSS injects malicious scripts into pages", "Escape output and use Content Security Policy", "CSRF tricks a logged-in user into unwanted requests", "CSRF tokens and SameSite cookies"]},
-
-    {"id": "be1", "type": "technical", "roles": ["Backend Developer", "Software Engineer"], "difficulty": 1, "tags": ["rest", "node.js", "django", "fastapi", "spring"],
-     "question": "What makes an API RESTful? Explain the main HTTP methods and status codes you use.",
-     "key_points": ["Resources identified by URLs", "Stateless requests", "GET, POST, PUT/PATCH, DELETE semantics", "Status codes like 200, 201, 400, 401, 404, 500"]},
-    {"id": "be2", "type": "technical", "roles": ["Backend Developer", "Software Engineer", "Data Analyst"], "difficulty": 2, "tags": ["sql", "mysql", "postgresql"],
-     "question": "What is database indexing? How does an index speed up queries, and what does it cost?",
-     "key_points": ["Index is a data structure like a B-tree", "Avoids full table scans", "Slows down writes and uses storage", "Index columns used in WHERE, JOIN and ORDER BY"]},
-    {"id": "be3", "type": "technical", "roles": ["Backend Developer", "Software Engineer"], "difficulty": 2, "tags": ["sql", "mongodb"],
-     "question": "When would you choose a SQL database versus a NoSQL database?",
-     "key_points": ["SQL: structured schema, joins, ACID transactions", "NoSQL: flexible schema, horizontal scaling", "Consider data relationships and consistency needs", "Examples like PostgreSQL versus MongoDB or Redis"]},
-    {"id": "be4", "type": "technical", "roles": ["Backend Developer"], "difficulty": 2, "tags": ["security", "rest"],
-     "question": "How would you implement authentication for an API? Compare sessions and JWTs.",
-     "key_points": ["Hash passwords with bcrypt or similar", "Sessions store state on the server with a cookie", "JWT is a signed stateless token", "Token expiry, refresh and revocation trade-offs"]},
-    {"id": "be5", "type": "technical", "roles": ["Backend Developer"], "difficulty": 3, "tags": ["redis", "system design"],
-     "question": "How would you add caching to a slow API, and how do you keep the cache consistent?",
-     "key_points": ["Cache-aside pattern with Redis or Memcached", "TTL and expiry", "Invalidate or update cache on writes", "Cache stampede and stale data trade-offs"]},
-    {"id": "be6", "type": "technical", "roles": ["Backend Developer", "Software Engineer"], "difficulty": 2, "tags": ["sql", "postgresql"],
-     "question": "What are ACID properties in databases? Explain each briefly.",
-     "key_points": ["Atomicity: all or nothing", "Consistency: valid state before and after", "Isolation: concurrent transactions don't interfere", "Durability: committed data survives crashes"]},
-    {"id": "be7", "type": "technical", "roles": ["Backend Developer"], "difficulty": 3, "tags": ["microservices", "docker", "kubernetes"],
-     "question": "What are the trade-offs of microservices compared to a monolith?",
-     "key_points": ["Independent deployment and scaling", "Team autonomy and technology choice", "Network latency and distributed failures", "Operational complexity: monitoring, tracing, data consistency"]},
-
-    {"id": "da1", "type": "technical", "roles": ["Data Analyst", "Data Scientist / ML Engineer"], "difficulty": 1, "tags": ["sql"],
-     "question": "Explain the difference between INNER JOIN, LEFT JOIN and FULL OUTER JOIN.",
-     "key_points": ["Inner join returns only matching rows", "Left join keeps all rows from the left table", "Non-matching columns become NULL", "Full outer join keeps all rows from both tables"]},
-    {"id": "da2", "type": "technical", "roles": ["Data Analyst"], "difficulty": 2, "tags": ["sql"],
-     "question": "What is the difference between WHERE and HAVING, and what are window functions used for?",
-     "key_points": ["WHERE filters rows before grouping", "HAVING filters groups after aggregation", "Window functions compute across related rows without collapsing them", "Examples: ROW_NUMBER, RANK, running totals"]},
-    {"id": "da3", "type": "technical", "roles": ["Data Analyst", "Data Scientist / ML Engineer"], "difficulty": 1, "tags": ["data analysis", "pandas", "excel"],
-     "question": "You receive a messy dataset. How do you clean it before analysis?",
-     "key_points": ["Handle missing values by dropping or imputing", "Remove duplicates", "Fix data types and inconsistent formats", "Detect and treat outliers"]},
-    {"id": "da4", "type": "technical", "roles": ["Data Analyst", "Data Scientist / ML Engineer"], "difficulty": 2, "tags": ["statistics"],
-     "question": "Explain the difference between correlation and causation with an example.",
-     "key_points": ["Correlation measures association", "Causation means one variable changes another", "Confounding variables", "Experiments or A/B tests to establish causation"]},
-    {"id": "da5", "type": "technical", "roles": ["Data Analyst", "Data Scientist / ML Engineer"], "difficulty": 2, "tags": ["statistics"],
-     "question": "How would you design and analyse an A/B test for a new website feature?",
-     "key_points": ["Define a hypothesis and a primary metric", "Random assignment to control and treatment", "Sample size and test duration", "Statistical significance using p-value or confidence interval"]},
-    {"id": "da6", "type": "technical", "roles": ["Data Analyst"], "difficulty": 1, "tags": ["power bi", "tableau"],
-     "question": "How do you choose the right chart for your data? Give examples.",
-     "key_points": ["Line chart for trends over time", "Bar chart to compare categories", "Scatter plot for relationships", "Avoid clutter and pie charts with many slices"]},
-    {"id": "da7", "type": "technical", "roles": ["Data Analyst"], "difficulty": 3, "tags": ["data analysis"],
-     "question": "Sales dropped 15% last month. How would you investigate why?",
-     "key_points": ["Check data quality first", "Segment by region, product, channel and customer type", "Compare with seasonality and previous periods", "Form hypotheses and validate with data"]},
-
-    {"id": "ds1", "type": "technical", "roles": ["Data Scientist / ML Engineer"], "difficulty": 1, "tags": ["machine learning"],
-     "question": "What is the difference between supervised and unsupervised learning? Give examples.",
-     "key_points": ["Supervised learns from labelled data", "Classification and regression examples", "Unsupervised finds structure without labels", "Clustering and dimensionality reduction examples"]},
-    {"id": "ds2", "type": "technical", "roles": ["Data Scientist / ML Engineer"], "difficulty": 2, "tags": ["machine learning"],
-     "question": "Explain overfitting. How do you detect it and how do you prevent it?",
-     "key_points": ["Model memorises training data and fails to generalise", "High training accuracy but low validation accuracy", "Regularisation, dropout, simpler model", "Cross-validation and more data"]},
-    {"id": "ds3", "type": "technical", "roles": ["Data Scientist / ML Engineer"], "difficulty": 2, "tags": ["machine learning", "statistics"],
-     "question": "Explain the bias-variance trade-off.",
-     "key_points": ["Bias: error from overly simple assumptions (underfitting)", "Variance: sensitivity to training data (overfitting)", "Total error combines bias, variance and noise", "Balance through model complexity and regularisation"]},
-    {"id": "ds4", "type": "technical", "roles": ["Data Scientist / ML Engineer"], "difficulty": 2, "tags": ["machine learning"],
-     "question": "Your dataset is 95% one class. Why is accuracy misleading, and which metrics would you use?",
-     "key_points": ["Predicting the majority class gives 95% accuracy", "Precision and recall", "F1 score and ROC-AUC or PR-AUC", "Resampling, class weights or SMOTE"]},
-    {"id": "ds5", "type": "technical", "roles": ["Data Scientist / ML Engineer"], "difficulty": 3, "tags": ["deep learning", "nlp"],
-     "question": "Explain how the attention mechanism in transformers works at a high level.",
-     "key_points": ["Query, key and value vectors", "Attention weights from scaled dot product and softmax", "Each token attends to every other token", "Parallel processing and multi-head attention"]},
-    {"id": "ds6", "type": "technical", "roles": ["Data Scientist / ML Engineer"], "difficulty": 3, "tags": ["machine learning", "system design"],
-     "question": "How would you take a trained model to production and keep it working well?",
-     "key_points": ["Serve via an API or batch pipeline", "Version models and data", "Monitor performance and data drift", "Retrain and roll back when needed"]},
-    {"id": "ds7", "type": "technical", "roles": ["Data Scientist / ML Engineer"], "difficulty": 1, "tags": ["machine learning", "scikit-learn"],
-     "question": "Why do we split data into training, validation and test sets?",
-     "key_points": ["Train set fits the model", "Validation set tunes hyperparameters", "Test set estimates real-world performance", "Avoid data leakage between sets"]},
-    {"id": "ds8", "type": "technical", "roles": ["Data Scientist / ML Engineer"], "difficulty": 2, "tags": ["machine learning"],
-     "question": "Compare a decision tree with a random forest. Why does a random forest usually perform better?",
-     "key_points": ["Single tree overfits easily", "Random forest is an ensemble of trees", "Bagging and random feature subsets reduce variance", "Trade-off: less interpretable and slower"]},
-
-    {"id": "bh1", "type": "behavioral", "roles": ["any"], "difficulty": 1, "tags": [],
-     "question": "Tell me about a challenging project you worked on. What made it hard and how did you handle it?",
-     "key_points": ["Specific situation and context", "Your role and responsibility", "Concrete actions you took", "Measurable result or lesson"]},
-    {"id": "bh2", "type": "behavioral", "roles": ["any"], "difficulty": 2, "tags": [],
-     "question": "Describe a time you had a disagreement with a teammate. How did you resolve it?",
-     "key_points": ["Specific conflict situation", "Listening to the other perspective", "Actions taken to reach agreement", "Outcome and relationship afterwards"]},
-    {"id": "bh3", "type": "behavioral", "roles": ["any"], "difficulty": 2, "tags": [],
-     "question": "Tell me about a time you failed or made a mistake. What did you learn?",
-     "key_points": ["Honest description of the failure", "Taking ownership", "Actions to fix it", "What you changed afterwards"]},
-    {"id": "bh4", "type": "behavioral", "roles": ["any"], "difficulty": 1, "tags": [],
-     "question": "Describe a situation where you had to learn a new technology quickly.",
-     "key_points": ["Why the technology was needed", "How you learned: resources and strategy", "How you applied it", "Result and time taken"]},
-    {"id": "bh5", "type": "behavioral", "roles": ["any"], "difficulty": 2, "tags": [],
-     "question": "Tell me about a time you worked under a tight deadline. How did you prioritise?",
-     "key_points": ["The deadline and the stakes", "Prioritisation method", "Communication with the team or stakeholders", "Delivered result"]},
-    {"id": "bh6", "type": "behavioral", "roles": ["any"], "difficulty": 3, "tags": [],
-     "question": "Describe a time you took the lead without being formally asked to.",
-     "key_points": ["Situation where leadership was missing", "Initiative you took", "How you influenced others", "Impact on the outcome"]},
-    {"id": "bh7", "type": "behavioral", "roles": ["any"], "difficulty": 1, "tags": [],
-     "question": "Why should we hire you for this role?",
-     "key_points": ["Relevant skills matched to the role", "Evidence from projects or experience", "Motivation and fit", "Concise and confident"]},
-    {"id": "bh8", "type": "behavioral", "roles": ["any"], "difficulty": 2, "tags": [],
-     "question": "Tell me about a time you received critical feedback. How did you respond?",
-     "key_points": ["The feedback received", "Initial reaction handled professionally", "Changes you made", "Improvement that resulted"]},
-    {"id": "bh9", "type": "behavioral", "roles": ["any"], "difficulty": 3, "tags": [],
-     "question": "Describe a time you had to make a decision with incomplete information.",
-     "key_points": ["Context and the missing information", "How you assessed risk", "The decision and reasoning", "Outcome and what you'd do differently"]},
-    {"id": "bh10", "type": "behavioral", "roles": ["any"], "difficulty": 2, "tags": [],
-     "question": "Tell me about a time you explained a technical concept to a non-technical person.",
-     "key_points": ["Who the audience was", "Analogies or simplifications used", "Checking for understanding", "Result of the conversation"]},
-    {"id": "bh11", "type": "behavioral", "roles": ["any"], "difficulty": 3, "tags": [],
-     "question": "Describe a time a project didn't go as planned. What did you do to get it back on track?",
-     "key_points": ["What went wrong", "How you diagnosed the problem", "Recovery actions", "Final outcome"]},
-    {"id": "bh12", "type": "behavioral", "roles": ["any"], "difficulty": 1, "tags": [],
-     "question": "Where do you see yourself in the next three to five years?",
-     "key_points": ["Realistic career goals", "Connection to this role", "Skills you want to grow", "Shows commitment and ambition"]},
-
-    {"id": "cd1", "type": "coding", "roles": ["Software Engineer", "Backend Developer", "Frontend Developer", "Data Scientist / ML Engineer"], "difficulty": 1, "tags": ["algorithms", "python"],
-     "question": "Write a function two_sum(nums, target) that returns the indices of the two numbers that add up to target, as a sorted list. Then explain your approach and its complexity.",
-     "key_points": ["Hash map of value to index", "Single pass", "O(n) time, O(n) space", "Better than O(n squared) brute force"],
-     "language": "python", "function": "two_sum",
-     "starter": "def two_sum(nums, target):\n    # return [i, j] with i < j\n    pass\n",
-     "tests": [{"args": [[2, 7, 11, 15], 9], "expected": [0, 1]}, {"args": [[3, 2, 4], 6], "expected": [1, 2]}, {"args": [[3, 3], 6], "expected": [0, 1]}, {"args": [[1, 5, 8, 2], 10], "expected": [2, 3]}]},
-    {"id": "cd2", "type": "coding", "roles": ["Software Engineer", "Backend Developer", "Frontend Developer"], "difficulty": 1, "tags": ["data structures", "python"],
-     "question": "Write a function is_valid(s) that returns True if a string of brackets ()[]{} is balanced. Explain your approach and complexity.",
-     "key_points": ["Use a stack", "Push opening brackets, pop on closing", "Check matching pairs and empty stack at end", "O(n) time"],
-     "language": "python", "function": "is_valid",
-     "starter": "def is_valid(s):\n    pass\n",
-     "tests": [{"args": ["()[]{}"], "expected": true}, {"args": ["(]"], "expected": false}, {"args": ["{[()]}"], "expected": true}, {"args": ["(("], "expected": false}, {"args": [""], "expected": true}]},
-    {"id": "cd3", "type": "coding", "roles": ["Software Engineer", "Backend Developer", "Data Scientist / ML Engineer", "Data Analyst"], "difficulty": 2, "tags": ["algorithms", "python"],
-     "question": "Write a function max_subarray(nums) that returns the largest sum of any contiguous subarray. Explain your approach and complexity.",
-     "key_points": ["Kadane's algorithm", "Track current sum and best sum", "Handle all-negative arrays", "O(n) time, O(1) space"],
-     "language": "python", "function": "max_subarray",
-     "starter": "def max_subarray(nums):\n    pass\n",
-     "tests": [{"args": [[-2, 1, -3, 4, -1, 2, 1, -5, 4]], "expected": 6}, {"args": [[1]], "expected": 1}, {"args": [[-3, -1, -2]], "expected": -1}, {"args": [[5, 4, -1, 7, 8]], "expected": 23}]},
-    {"id": "cd4", "type": "coding", "roles": ["Software Engineer", "Backend Developer"], "difficulty": 2, "tags": ["algorithms", "python"],
-     "question": "Write a function merge_intervals(intervals) that merges all overlapping intervals and returns them sorted. Explain your approach and complexity.",
-     "key_points": ["Sort by start time", "Merge when start is at most previous end", "O(n log n) because of sorting", "Edge cases: touching intervals, single interval"],
-     "language": "python", "function": "merge_intervals",
-     "starter": "def merge_intervals(intervals):\n    pass\n",
-     "tests": [{"args": [[[1, 3], [2, 6], [8, 10], [15, 18]]], "expected": [[1, 6], [8, 10], [15, 18]]}, {"args": [[[1, 4], [4, 5]]], "expected": [[1, 5]]}, {"args": [[[5, 7], [1, 2]]], "expected": [[1, 2], [5, 7]]}, {"args": [[[1, 10], [2, 3], [4, 5]]], "expected": [[1, 10]]}]},
-    {"id": "cd5", "type": "coding", "roles": ["Software Engineer", "Backend Developer", "Frontend Developer"], "difficulty": 3, "tags": ["algorithms", "python"],
-     "question": "Write a function longest_unique(s) that returns the length of the longest substring without repeating characters. Explain your approach and complexity.",
-     "key_points": ["Sliding window with two pointers", "Hash map of last seen index", "Move left pointer past duplicates", "O(n) time"],
-     "language": "python", "function": "longest_unique",
-     "starter": "def longest_unique(s):\n    pass\n",
-     "tests": [{"args": ["abcabcbb"], "expected": 3}, {"args": ["bbbbb"], "expected": 1}, {"args": ["pwwkew"], "expected": 3}, {"args": [""], "expected": 0}, {"args": ["abba"], "expected": 2}]},
-    {"id": "cd6", "type": "coding", "roles": ["Data Analyst", "Data Scientist / ML Engineer"], "difficulty": 1, "tags": ["python", "data analysis"],
-     "question": "Write a function moving_average(nums, k) that returns the average of every window of size k, each rounded to 2 decimals. Explain your approach and complexity.",
-     "key_points": ["Sliding window sum", "Add new element, subtract the one leaving", "O(n) instead of O(n times k)", "Handle k larger than the list"],
-     "language": "python", "function": "moving_average",
-     "starter": "def moving_average(nums, k):\n    pass\n",
-     "tests": [{"args": [[1, 2, 3, 4, 5], 2], "expected": [1.5, 2.5, 3.5, 4.5]}, {"args": [[10, 20, 30], 3], "expected": [20.0]}, {"args": [[1, 2], 3], "expected": []}, {"args": [[1, 1, 2], 2], "expected": [1.0, 1.5]}]},
-    {"id": "cd7", "type": "coding", "roles": ["Software Engineer", "Backend Developer", "Data Analyst", "Data Scientist / ML Engineer"], "difficulty": 2, "tags": ["python", "data structures"],
-     "question": "Write a function top_k_frequent(words, k) that returns the k most frequent words, ties broken alphabetically. Explain your approach and complexity.",
-     "key_points": ["Count with a hash map or Counter", "Sort by negative count then word", "Heap alternative for O(n log k)", "Tie-breaking rule"],
-     "language": "python", "function": "top_k_frequent",
-     "starter": "def top_k_frequent(words, k):\n    pass\n",
-     "tests": [{"args": [["a", "b", "a", "c", "b", "a"], 2], "expected": ["a", "b"]}, {"args": [["x", "y", "z"], 2], "expected": ["x", "y"]}, {"args": [["love", "i", "love", "code", "i"], 2], "expected": ["i", "love"]}]},
-    {"id": "cd8", "type": "coding", "roles": ["Software Engineer", "Backend Developer", "Frontend Developer"], "difficulty": 1, "tags": ["algorithms", "python"],
-     "question": "Write a function binary_search(nums, target) that returns the index of target in a sorted list, or -1 if it's not present. Explain your approach and complexity.",
-     "key_points": ["Low and high pointers", "Compare middle element and halve the range", "Loop condition low <= high", "O(log n) time"],
-     "language": "python", "function": "binary_search",
-     "starter": "def binary_search(nums, target):\n    pass\n",
-     "tests": [{"args": [[1, 3, 5, 7, 9], 7], "expected": 3}, {"args": [[1, 3, 5, 7, 9], 4], "expected": -1}, {"args": [[], 1], "expected": -1}, {"args": [[2], 2], "expected": 0}]}
+    {
+      "id": "se1",
+      "type": "technical",
+      "roles": [
+        "Software Engineer",
+        "Backend Developer"
+      ],
+      "difficulty": 1,
+      "tags": [
+        "oop",
+        "java",
+        "python"
+      ],
+      "question": "What are the four pillars of object-oriented programming? Give a short example of each.",
+      "key_points": [
+        "Encapsulation: hiding internal state behind methods",
+        "Abstraction: exposing only essential behaviour",
+        "Inheritance: reusing behaviour from a parent class",
+        "Polymorphism: same interface, different implementations"
+      ]
+    },
+    {
+      "id": "se2",
+      "type": "technical",
+      "roles": [
+        "Software Engineer",
+        "Backend Developer"
+      ],
+      "difficulty": 1,
+      "tags": [
+        "data structures"
+      ],
+      "question": "What is the difference between an array and a linked list, and when would you choose each?",
+      "key_points": [
+        "Array has contiguous memory and O(1) index access",
+        "Linked list has O(1) insertion and deletion at known nodes",
+        "Linked list access is O(n)",
+        "Arrays are cache friendly"
+      ]
+    },
+    {
+      "id": "se3",
+      "type": "technical",
+      "roles": [
+        "Software Engineer",
+        "Backend Developer"
+      ],
+      "difficulty": 2,
+      "tags": [
+        "data structures",
+        "algorithms"
+      ],
+      "question": "How does a hash map work internally, and what happens when two keys collide?",
+      "key_points": [
+        "Hash function maps key to bucket index",
+        "Average O(1) lookup and insert",
+        "Collisions handled by chaining or open addressing",
+        "Resizing or rehashing when load factor grows"
+      ]
+    },
+    {
+      "id": "se4",
+      "type": "technical",
+      "roles": [
+        "Software Engineer",
+        "Backend Developer"
+      ],
+      "difficulty": 2,
+      "tags": [
+        "operating systems"
+      ],
+      "question": "Explain the difference between a process and a thread.",
+      "key_points": [
+        "Process has its own memory space",
+        "Threads share memory within a process",
+        "Threads are lighter to create and switch",
+        "Shared memory needs synchronization to avoid race conditions"
+      ]
+    },
+    {
+      "id": "se5",
+      "type": "technical",
+      "roles": [
+        "Software Engineer",
+        "Backend Developer"
+      ],
+      "difficulty": 3,
+      "tags": [
+        "operating systems",
+        "concurrency"
+      ],
+      "question": "What is a deadlock? What conditions cause it and how can it be prevented?",
+      "key_points": [
+        "Threads waiting on each other forever",
+        "Four conditions: mutual exclusion, hold and wait, no preemption, circular wait",
+        "Prevent with consistent lock ordering",
+        "Timeouts or deadlock detection"
+      ]
+    },
+    {
+      "id": "se6",
+      "type": "technical",
+      "roles": [
+        "Software Engineer",
+        "Backend Developer"
+      ],
+      "difficulty": 2,
+      "tags": [
+        "git"
+      ],
+      "question": "Explain the difference between git merge and git rebase. When would you use each?",
+      "key_points": [
+        "Merge creates a merge commit and preserves history",
+        "Rebase rewrites commits onto a new base for linear history",
+        "Don't rebase shared or public branches",
+        "Rebase for cleaning local feature branches"
+      ]
+    },
+    {
+      "id": "se7",
+      "type": "technical",
+      "roles": [
+        "Software Engineer",
+        "Backend Developer",
+        "Frontend Developer"
+      ],
+      "difficulty": 1,
+      "tags": [
+        "networking"
+      ],
+      "question": "What happens, step by step, when you type a URL into a browser and press Enter?",
+      "key_points": [
+        "DNS resolution to IP address",
+        "TCP connection and TLS handshake",
+        "HTTP request and server response",
+        "Browser parses HTML, loads CSS and JS, renders the page"
+      ]
+    },
+    {
+      "id": "se8",
+      "type": "technical",
+      "roles": [
+        "Software Engineer"
+      ],
+      "difficulty": 3,
+      "tags": [
+        "system design"
+      ],
+      "question": "How would you design a URL shortener like a link-shortening service? Focus on the key components.",
+      "key_points": [
+        "Generate unique short codes (base62, counter or hash)",
+        "Database mapping short code to long URL",
+        "Caching popular links for fast redirects",
+        "Scaling: load balancing, replication, handling collisions"
+      ]
+    },
+    {
+      "id": "se9",
+      "type": "technical",
+      "roles": [
+        "Software Engineer",
+        "Backend Developer"
+      ],
+      "difficulty": 2,
+      "tags": [
+        "algorithms"
+      ],
+      "question": "Explain Big-O notation. What is the time complexity of binary search and why?",
+      "key_points": [
+        "Big-O describes growth of time or space with input size",
+        "Worst-case upper bound",
+        "Binary search is O(log n)",
+        "Search space halves each step; requires sorted input"
+      ]
+    },
+    {
+      "id": "se10",
+      "type": "technical",
+      "roles": [
+        "Software Engineer",
+        "Backend Developer"
+      ],
+      "difficulty": 3,
+      "tags": [
+        "testing"
+      ],
+      "question": "How do you decide what to unit test versus integration test in a project?",
+      "key_points": [
+        "Unit tests isolate single functions with mocks",
+        "Integration tests check components working together",
+        "Test pyramid: many unit tests, fewer integration and end-to-end",
+        "Focus on business logic and edge cases"
+      ]
+    },
+    {
+      "id": "fe1",
+      "type": "technical",
+      "roles": [
+        "Frontend Developer"
+      ],
+      "difficulty": 1,
+      "tags": [
+        "javascript"
+      ],
+      "question": "What is the difference between let, const and var in JavaScript?",
+      "key_points": [
+        "var is function scoped and hoisted",
+        "let and const are block scoped",
+        "const cannot be reassigned but objects can be mutated",
+        "Temporal dead zone for let and const"
+      ]
+    },
+    {
+      "id": "fe2",
+      "type": "technical",
+      "roles": [
+        "Frontend Developer"
+      ],
+      "difficulty": 2,
+      "tags": [
+        "javascript"
+      ],
+      "question": "Explain the JavaScript event loop. How do promises and setTimeout interact?",
+      "key_points": [
+        "Single threaded call stack",
+        "Callbacks wait in task queue",
+        "Promises use the microtask queue",
+        "Microtasks run before the next macrotask like setTimeout"
+      ]
+    },
+    {
+      "id": "fe3",
+      "type": "technical",
+      "roles": [
+        "Frontend Developer"
+      ],
+      "difficulty": 2,
+      "tags": [
+        "react"
+      ],
+      "question": "How does React's virtual DOM and reconciliation work, and why do list items need keys?",
+      "key_points": [
+        "Virtual DOM is an in-memory representation",
+        "Diffing compares old and new trees",
+        "Only changed nodes update the real DOM",
+        "Keys identify list items so React reuses them correctly"
+      ]
+    },
+    {
+      "id": "fe4",
+      "type": "technical",
+      "roles": [
+        "Frontend Developer"
+      ],
+      "difficulty": 2,
+      "tags": [
+        "react"
+      ],
+      "question": "When would you use useEffect, and what are common mistakes people make with it?",
+      "key_points": [
+        "Side effects like data fetching and subscriptions",
+        "Dependency array controls when it runs",
+        "Cleanup function to avoid leaks",
+        "Missing dependencies or infinite loops from state updates"
+      ]
+    },
+    {
+      "id": "fe5",
+      "type": "technical",
+      "roles": [
+        "Frontend Developer"
+      ],
+      "difficulty": 1,
+      "tags": [
+        "css",
+        "html"
+      ],
+      "question": "Explain the CSS box model and the difference between flexbox and grid.",
+      "key_points": [
+        "Content, padding, border, margin",
+        "box-sizing border-box",
+        "Flexbox is one-dimensional layout",
+        "Grid is two-dimensional rows and columns"
+      ]
+    },
+    {
+      "id": "fe6",
+      "type": "technical",
+      "roles": [
+        "Frontend Developer"
+      ],
+      "difficulty": 3,
+      "tags": [
+        "performance",
+        "react"
+      ],
+      "question": "A web page loads slowly. How would you find and fix the performance problems?",
+      "key_points": [
+        "Measure with Lighthouse or DevTools performance tab",
+        "Reduce bundle size: code splitting, lazy loading",
+        "Optimise images and use caching or CDN",
+        "Avoid unnecessary re-renders and long main-thread tasks"
+      ]
+    },
+    {
+      "id": "fe7",
+      "type": "technical",
+      "roles": [
+        "Frontend Developer"
+      ],
+      "difficulty": 3,
+      "tags": [
+        "security",
+        "javascript"
+      ],
+      "question": "What are XSS and CSRF attacks, and how do you protect a frontend against them?",
+      "key_points": [
+        "XSS injects malicious scripts into pages",
+        "Escape output and use Content Security Policy",
+        "CSRF tricks a logged-in user into unwanted requests",
+        "CSRF tokens and SameSite cookies"
+      ]
+    },
+    {
+      "id": "be1",
+      "type": "technical",
+      "roles": [
+        "Backend Developer",
+        "Software Engineer"
+      ],
+      "difficulty": 1,
+      "tags": [
+        "rest",
+        "node.js",
+        "django",
+        "fastapi",
+        "spring"
+      ],
+      "question": "What makes an API RESTful? Explain the main HTTP methods and status codes you use.",
+      "key_points": [
+        "Resources identified by URLs",
+        "Stateless requests",
+        "GET, POST, PUT/PATCH, DELETE semantics",
+        "Status codes like 200, 201, 400, 401, 404, 500"
+      ]
+    },
+    {
+      "id": "be2",
+      "type": "technical",
+      "roles": [
+        "Backend Developer",
+        "Software Engineer",
+        "Data Analyst"
+      ],
+      "difficulty": 2,
+      "tags": [
+        "sql",
+        "mysql",
+        "postgresql"
+      ],
+      "question": "What is database indexing? How does an index speed up queries, and what does it cost?",
+      "key_points": [
+        "Index is a data structure like a B-tree",
+        "Avoids full table scans",
+        "Slows down writes and uses storage",
+        "Index columns used in WHERE, JOIN and ORDER BY"
+      ]
+    },
+    {
+      "id": "be3",
+      "type": "technical",
+      "roles": [
+        "Backend Developer",
+        "Software Engineer"
+      ],
+      "difficulty": 2,
+      "tags": [
+        "sql",
+        "mongodb"
+      ],
+      "question": "When would you choose a SQL database versus a NoSQL database?",
+      "key_points": [
+        "SQL: structured schema, joins, ACID transactions",
+        "NoSQL: flexible schema, horizontal scaling",
+        "Consider data relationships and consistency needs",
+        "Examples like PostgreSQL versus MongoDB or Redis"
+      ]
+    },
+    {
+      "id": "be4",
+      "type": "technical",
+      "roles": [
+        "Backend Developer"
+      ],
+      "difficulty": 2,
+      "tags": [
+        "security",
+        "rest"
+      ],
+      "question": "How would you implement authentication for an API? Compare sessions and JWTs.",
+      "key_points": [
+        "Hash passwords with bcrypt or similar",
+        "Sessions store state on the server with a cookie",
+        "JWT is a signed stateless token",
+        "Token expiry, refresh and revocation trade-offs"
+      ]
+    },
+    {
+      "id": "be5",
+      "type": "technical",
+      "roles": [
+        "Backend Developer"
+      ],
+      "difficulty": 3,
+      "tags": [
+        "redis",
+        "system design"
+      ],
+      "question": "How would you add caching to a slow API, and how do you keep the cache consistent?",
+      "key_points": [
+        "Cache-aside pattern with Redis or Memcached",
+        "TTL and expiry",
+        "Invalidate or update cache on writes",
+        "Cache stampede and stale data trade-offs"
+      ]
+    },
+    {
+      "id": "be6",
+      "type": "technical",
+      "roles": [
+        "Backend Developer",
+        "Software Engineer"
+      ],
+      "difficulty": 2,
+      "tags": [
+        "sql",
+        "postgresql"
+      ],
+      "question": "What are ACID properties in databases? Explain each briefly.",
+      "key_points": [
+        "Atomicity: all or nothing",
+        "Consistency: valid state before and after",
+        "Isolation: concurrent transactions don't interfere",
+        "Durability: committed data survives crashes"
+      ]
+    },
+    {
+      "id": "be7",
+      "type": "technical",
+      "roles": [
+        "Backend Developer"
+      ],
+      "difficulty": 3,
+      "tags": [
+        "microservices",
+        "docker",
+        "kubernetes"
+      ],
+      "question": "What are the trade-offs of microservices compared to a monolith?",
+      "key_points": [
+        "Independent deployment and scaling",
+        "Team autonomy and technology choice",
+        "Network latency and distributed failures",
+        "Operational complexity: monitoring, tracing, data consistency"
+      ]
+    },
+    {
+      "id": "da1",
+      "type": "technical",
+      "roles": [
+        "Data Analyst",
+        "Data Scientist / ML Engineer"
+      ],
+      "difficulty": 1,
+      "tags": [
+        "sql"
+      ],
+      "question": "Explain the difference between INNER JOIN, LEFT JOIN and FULL OUTER JOIN.",
+      "key_points": [
+        "Inner join returns only matching rows",
+        "Left join keeps all rows from the left table",
+        "Non-matching columns become NULL",
+        "Full outer join keeps all rows from both tables"
+      ]
+    },
+    {
+      "id": "da2",
+      "type": "technical",
+      "roles": [
+        "Data Analyst"
+      ],
+      "difficulty": 2,
+      "tags": [
+        "sql"
+      ],
+      "question": "What is the difference between WHERE and HAVING, and what are window functions used for?",
+      "key_points": [
+        "WHERE filters rows before grouping",
+        "HAVING filters groups after aggregation",
+        "Window functions compute across related rows without collapsing them",
+        "Examples: ROW_NUMBER, RANK, running totals"
+      ]
+    },
+    {
+      "id": "da3",
+      "type": "technical",
+      "roles": [
+        "Data Analyst",
+        "Data Scientist / ML Engineer"
+      ],
+      "difficulty": 1,
+      "tags": [
+        "data analysis",
+        "pandas",
+        "excel"
+      ],
+      "question": "You receive a messy dataset. How do you clean it before analysis?",
+      "key_points": [
+        "Handle missing values by dropping or imputing",
+        "Remove duplicates",
+        "Fix data types and inconsistent formats",
+        "Detect and treat outliers"
+      ]
+    },
+    {
+      "id": "da4",
+      "type": "technical",
+      "roles": [
+        "Data Analyst",
+        "Data Scientist / ML Engineer"
+      ],
+      "difficulty": 2,
+      "tags": [
+        "statistics"
+      ],
+      "question": "Explain the difference between correlation and causation with an example.",
+      "key_points": [
+        "Correlation measures association",
+        "Causation means one variable changes another",
+        "Confounding variables",
+        "Experiments or A/B tests to establish causation"
+      ]
+    },
+    {
+      "id": "da5",
+      "type": "technical",
+      "roles": [
+        "Data Analyst",
+        "Data Scientist / ML Engineer"
+      ],
+      "difficulty": 2,
+      "tags": [
+        "statistics"
+      ],
+      "question": "How would you design and analyse an A/B test for a new website feature?",
+      "key_points": [
+        "Define a hypothesis and a primary metric",
+        "Random assignment to control and treatment",
+        "Sample size and test duration",
+        "Statistical significance using p-value or confidence interval"
+      ]
+    },
+    {
+      "id": "da6",
+      "type": "technical",
+      "roles": [
+        "Data Analyst"
+      ],
+      "difficulty": 1,
+      "tags": [
+        "power bi",
+        "tableau"
+      ],
+      "question": "How do you choose the right chart for your data? Give examples.",
+      "key_points": [
+        "Line chart for trends over time",
+        "Bar chart to compare categories",
+        "Scatter plot for relationships",
+        "Avoid clutter and pie charts with many slices"
+      ]
+    },
+    {
+      "id": "da7",
+      "type": "technical",
+      "roles": [
+        "Data Analyst"
+      ],
+      "difficulty": 3,
+      "tags": [
+        "data analysis"
+      ],
+      "question": "Sales dropped 15% last month. How would you investigate why?",
+      "key_points": [
+        "Check data quality first",
+        "Segment by region, product, channel and customer type",
+        "Compare with seasonality and previous periods",
+        "Form hypotheses and validate with data"
+      ]
+    },
+    {
+      "id": "ds1",
+      "type": "technical",
+      "roles": [
+        "Data Scientist / ML Engineer"
+      ],
+      "difficulty": 1,
+      "tags": [
+        "machine learning"
+      ],
+      "question": "What is the difference between supervised and unsupervised learning? Give examples.",
+      "key_points": [
+        "Supervised learns from labelled data",
+        "Classification and regression examples",
+        "Unsupervised finds structure without labels",
+        "Clustering and dimensionality reduction examples"
+      ]
+    },
+    {
+      "id": "ds2",
+      "type": "technical",
+      "roles": [
+        "Data Scientist / ML Engineer"
+      ],
+      "difficulty": 2,
+      "tags": [
+        "machine learning"
+      ],
+      "question": "Explain overfitting. How do you detect it and how do you prevent it?",
+      "key_points": [
+        "Model memorises training data and fails to generalise",
+        "High training accuracy but low validation accuracy",
+        "Regularisation, dropout, simpler model",
+        "Cross-validation and more data"
+      ]
+    },
+    {
+      "id": "ds3",
+      "type": "technical",
+      "roles": [
+        "Data Scientist / ML Engineer"
+      ],
+      "difficulty": 2,
+      "tags": [
+        "machine learning",
+        "statistics"
+      ],
+      "question": "Explain the bias-variance trade-off.",
+      "key_points": [
+        "Bias: error from overly simple assumptions (underfitting)",
+        "Variance: sensitivity to training data (overfitting)",
+        "Total error combines bias, variance and noise",
+        "Balance through model complexity and regularisation"
+      ]
+    },
+    {
+      "id": "ds4",
+      "type": "technical",
+      "roles": [
+        "Data Scientist / ML Engineer"
+      ],
+      "difficulty": 2,
+      "tags": [
+        "machine learning"
+      ],
+      "question": "Your dataset is 95% one class. Why is accuracy misleading, and which metrics would you use?",
+      "key_points": [
+        "Predicting the majority class gives 95% accuracy",
+        "Precision and recall",
+        "F1 score and ROC-AUC or PR-AUC",
+        "Resampling, class weights or SMOTE"
+      ]
+    },
+    {
+      "id": "ds5",
+      "type": "technical",
+      "roles": [
+        "Data Scientist / ML Engineer"
+      ],
+      "difficulty": 3,
+      "tags": [
+        "deep learning",
+        "nlp"
+      ],
+      "question": "Explain how the attention mechanism in transformers works at a high level.",
+      "key_points": [
+        "Query, key and value vectors",
+        "Attention weights from scaled dot product and softmax",
+        "Each token attends to every other token",
+        "Parallel processing and multi-head attention"
+      ]
+    },
+    {
+      "id": "ds6",
+      "type": "technical",
+      "roles": [
+        "Data Scientist / ML Engineer"
+      ],
+      "difficulty": 3,
+      "tags": [
+        "machine learning",
+        "system design"
+      ],
+      "question": "How would you take a trained model to production and keep it working well?",
+      "key_points": [
+        "Serve via an API or batch pipeline",
+        "Version models and data",
+        "Monitor performance and data drift",
+        "Retrain and roll back when needed"
+      ]
+    },
+    {
+      "id": "ds7",
+      "type": "technical",
+      "roles": [
+        "Data Scientist / ML Engineer"
+      ],
+      "difficulty": 1,
+      "tags": [
+        "machine learning",
+        "scikit-learn"
+      ],
+      "question": "Why do we split data into training, validation and test sets?",
+      "key_points": [
+        "Train set fits the model",
+        "Validation set tunes hyperparameters",
+        "Test set estimates real-world performance",
+        "Avoid data leakage between sets"
+      ]
+    },
+    {
+      "id": "ds8",
+      "type": "technical",
+      "roles": [
+        "Data Scientist / ML Engineer"
+      ],
+      "difficulty": 2,
+      "tags": [
+        "machine learning"
+      ],
+      "question": "Compare a decision tree with a random forest. Why does a random forest usually perform better?",
+      "key_points": [
+        "Single tree overfits easily",
+        "Random forest is an ensemble of trees",
+        "Bagging and random feature subsets reduce variance",
+        "Trade-off: less interpretable and slower"
+      ]
+    },
+    {
+      "id": "bh1",
+      "type": "behavioral",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 1,
+      "tags": [],
+      "question": "Tell me about a challenging project you worked on. What made it hard and how did you handle it?",
+      "key_points": [
+        "Specific situation and context",
+        "Your role and responsibility",
+        "Concrete actions you took",
+        "Measurable result or lesson"
+      ]
+    },
+    {
+      "id": "bh2",
+      "type": "behavioral",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 2,
+      "tags": [],
+      "question": "Describe a time you had a disagreement with a teammate. How did you resolve it?",
+      "key_points": [
+        "Specific conflict situation",
+        "Listening to the other perspective",
+        "Actions taken to reach agreement",
+        "Outcome and relationship afterwards"
+      ]
+    },
+    {
+      "id": "bh3",
+      "type": "behavioral",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 2,
+      "tags": [],
+      "question": "Tell me about a time you failed or made a mistake. What did you learn?",
+      "key_points": [
+        "Honest description of the failure",
+        "Taking ownership",
+        "Actions to fix it",
+        "What you changed afterwards"
+      ]
+    },
+    {
+      "id": "bh4",
+      "type": "behavioral",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 1,
+      "tags": [],
+      "question": "Describe a situation where you had to learn a new technology quickly.",
+      "key_points": [
+        "Why the technology was needed",
+        "How you learned: resources and strategy",
+        "How you applied it",
+        "Result and time taken"
+      ]
+    },
+    {
+      "id": "bh5",
+      "type": "behavioral",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 2,
+      "tags": [],
+      "question": "Tell me about a time you worked under a tight deadline. How did you prioritise?",
+      "key_points": [
+        "The deadline and the stakes",
+        "Prioritisation method",
+        "Communication with the team or stakeholders",
+        "Delivered result"
+      ]
+    },
+    {
+      "id": "bh6",
+      "type": "behavioral",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 3,
+      "tags": [],
+      "question": "Describe a time you took the lead without being formally asked to.",
+      "key_points": [
+        "Situation where leadership was missing",
+        "Initiative you took",
+        "How you influenced others",
+        "Impact on the outcome"
+      ]
+    },
+    {
+      "id": "bh7",
+      "type": "behavioral",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 1,
+      "tags": [],
+      "question": "Why should we hire you for this role?",
+      "key_points": [
+        "Relevant skills matched to the role",
+        "Evidence from projects or experience",
+        "Motivation and fit",
+        "Concise and confident"
+      ]
+    },
+    {
+      "id": "bh8",
+      "type": "behavioral",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 2,
+      "tags": [],
+      "question": "Tell me about a time you received critical feedback. How did you respond?",
+      "key_points": [
+        "The feedback received",
+        "Initial reaction handled professionally",
+        "Changes you made",
+        "Improvement that resulted"
+      ]
+    },
+    {
+      "id": "bh9",
+      "type": "behavioral",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 3,
+      "tags": [],
+      "question": "Describe a time you had to make a decision with incomplete information.",
+      "key_points": [
+        "Context and the missing information",
+        "How you assessed risk",
+        "The decision and reasoning",
+        "Outcome and what you'd do differently"
+      ]
+    },
+    {
+      "id": "bh10",
+      "type": "behavioral",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 2,
+      "tags": [],
+      "question": "Tell me about a time you explained a technical concept to a non-technical person.",
+      "key_points": [
+        "Who the audience was",
+        "Analogies or simplifications used",
+        "Checking for understanding",
+        "Result of the conversation"
+      ]
+    },
+    {
+      "id": "bh11",
+      "type": "behavioral",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 3,
+      "tags": [],
+      "question": "Describe a time a project didn't go as planned. What did you do to get it back on track?",
+      "key_points": [
+        "What went wrong",
+        "How you diagnosed the problem",
+        "Recovery actions",
+        "Final outcome"
+      ]
+    },
+    {
+      "id": "bh12",
+      "type": "behavioral",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 1,
+      "tags": [],
+      "question": "Where do you see yourself in the next three to five years?",
+      "key_points": [
+        "Realistic career goals",
+        "Connection to this role",
+        "Skills you want to grow",
+        "Shows commitment and ambition"
+      ]
+    },
+    {
+      "id": "cd1",
+      "type": "coding",
+      "roles": [
+        "Software Engineer",
+        "Backend Developer",
+        "Frontend Developer",
+        "Data Scientist / ML Engineer"
+      ],
+      "difficulty": 1,
+      "tags": [
+        "algorithms",
+        "python"
+      ],
+      "question": "Write a function two_sum(nums, target) that returns the indices of the two numbers that add up to target, as a sorted list. Then explain your approach and its complexity.",
+      "key_points": [
+        "Hash map of value to index",
+        "Single pass",
+        "O(n) time, O(n) space",
+        "Better than O(n squared) brute force"
+      ],
+      "language": "python",
+      "function": "two_sum",
+      "starter": "def two_sum(nums, target):\n    # return [i, j] with i < j\n    pass\n",
+      "tests": [
+        {
+          "args": [
+            [
+              2,
+              7,
+              11,
+              15
+            ],
+            9
+          ],
+          "expected": [
+            0,
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              3,
+              2,
+              4
+            ],
+            6
+          ],
+          "expected": [
+            1,
+            2
+          ]
+        },
+        {
+          "args": [
+            [
+              3,
+              3
+            ],
+            6
+          ],
+          "expected": [
+            0,
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              5,
+              8,
+              2
+            ],
+            10
+          ],
+          "expected": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cd2",
+      "type": "coding",
+      "roles": [
+        "Software Engineer",
+        "Backend Developer",
+        "Frontend Developer"
+      ],
+      "difficulty": 1,
+      "tags": [
+        "data structures",
+        "python"
+      ],
+      "question": "Write a function is_valid(s) that returns True if a string of brackets ()[]{} is balanced. Explain your approach and complexity.",
+      "key_points": [
+        "Use a stack",
+        "Push opening brackets, pop on closing",
+        "Check matching pairs and empty stack at end",
+        "O(n) time"
+      ],
+      "language": "python",
+      "function": "is_valid",
+      "starter": "def is_valid(s):\n    pass\n",
+      "tests": [
+        {
+          "args": [
+            "()[]{}"
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            "(]"
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            "{[()]}"
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            "(("
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            ""
+          ],
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "cd3",
+      "type": "coding",
+      "roles": [
+        "Software Engineer",
+        "Backend Developer",
+        "Data Scientist / ML Engineer",
+        "Data Analyst"
+      ],
+      "difficulty": 2,
+      "tags": [
+        "algorithms",
+        "python"
+      ],
+      "question": "Write a function max_subarray(nums) that returns the largest sum of any contiguous subarray. Explain your approach and complexity.",
+      "key_points": [
+        "Kadane's algorithm",
+        "Track current sum and best sum",
+        "Handle all-negative arrays",
+        "O(n) time, O(1) space"
+      ],
+      "language": "python",
+      "function": "max_subarray",
+      "starter": "def max_subarray(nums):\n    pass\n",
+      "tests": [
+        {
+          "args": [
+            [
+              -2,
+              1,
+              -3,
+              4,
+              -1,
+              2,
+              1,
+              -5,
+              4
+            ]
+          ],
+          "expected": 6
+        },
+        {
+          "args": [
+            [
+              1
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            [
+              -3,
+              -1,
+              -2
+            ]
+          ],
+          "expected": -1
+        },
+        {
+          "args": [
+            [
+              5,
+              4,
+              -1,
+              7,
+              8
+            ]
+          ],
+          "expected": 23
+        }
+      ]
+    },
+    {
+      "id": "cd4",
+      "type": "coding",
+      "roles": [
+        "Software Engineer",
+        "Backend Developer"
+      ],
+      "difficulty": 2,
+      "tags": [
+        "algorithms",
+        "python"
+      ],
+      "question": "Write a function merge_intervals(intervals) that merges all overlapping intervals and returns them sorted. Explain your approach and complexity.",
+      "key_points": [
+        "Sort by start time",
+        "Merge when start is at most previous end",
+        "O(n log n) because of sorting",
+        "Edge cases: touching intervals, single interval"
+      ],
+      "language": "python",
+      "function": "merge_intervals",
+      "starter": "def merge_intervals(intervals):\n    pass\n",
+      "tests": [
+        {
+          "args": [
+            [
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                6
+              ],
+              [
+                8,
+                10
+              ],
+              [
+                15,
+                18
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              1,
+              6
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              15,
+              18
+            ]
+          ]
+        },
+        {
+          "args": [
+            [
+              [
+                1,
+                4
+              ],
+              [
+                4,
+                5
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              1,
+              5
+            ]
+          ]
+        },
+        {
+          "args": [
+            [
+              [
+                5,
+                7
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              1,
+              2
+            ],
+            [
+              5,
+              7
+            ]
+          ]
+        },
+        {
+          "args": [
+            [
+              [
+                1,
+                10
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                4,
+                5
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              1,
+              10
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cd5",
+      "type": "coding",
+      "roles": [
+        "Software Engineer",
+        "Backend Developer",
+        "Frontend Developer"
+      ],
+      "difficulty": 3,
+      "tags": [
+        "algorithms",
+        "python"
+      ],
+      "question": "Write a function longest_unique(s) that returns the length of the longest substring without repeating characters. Explain your approach and complexity.",
+      "key_points": [
+        "Sliding window with two pointers",
+        "Hash map of last seen index",
+        "Move left pointer past duplicates",
+        "O(n) time"
+      ],
+      "language": "python",
+      "function": "longest_unique",
+      "starter": "def longest_unique(s):\n    pass\n",
+      "tests": [
+        {
+          "args": [
+            "abcabcbb"
+          ],
+          "expected": 3
+        },
+        {
+          "args": [
+            "bbbbb"
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            "pwwkew"
+          ],
+          "expected": 3
+        },
+        {
+          "args": [
+            ""
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            "abba"
+          ],
+          "expected": 2
+        }
+      ]
+    },
+    {
+      "id": "cd6",
+      "type": "coding",
+      "roles": [
+        "Data Analyst",
+        "Data Scientist / ML Engineer"
+      ],
+      "difficulty": 1,
+      "tags": [
+        "python",
+        "data analysis"
+      ],
+      "question": "Write a function moving_average(nums, k) that returns the average of every window of size k, each rounded to 2 decimals. Explain your approach and complexity.",
+      "key_points": [
+        "Sliding window sum",
+        "Add new element, subtract the one leaving",
+        "O(n) instead of O(n times k)",
+        "Handle k larger than the list"
+      ],
+      "language": "python",
+      "function": "moving_average",
+      "starter": "def moving_average(nums, k):\n    pass\n",
+      "tests": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            2
+          ],
+          "expected": [
+            1.5,
+            2.5,
+            3.5,
+            4.5
+          ]
+        },
+        {
+          "args": [
+            [
+              10,
+              20,
+              30
+            ],
+            3
+          ],
+          "expected": [
+            20.0
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              2
+            ],
+            3
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              1,
+              1,
+              2
+            ],
+            2
+          ],
+          "expected": [
+            1.0,
+            1.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cd7",
+      "type": "coding",
+      "roles": [
+        "Software Engineer",
+        "Backend Developer",
+        "Data Analyst",
+        "Data Scientist / ML Engineer"
+      ],
+      "difficulty": 2,
+      "tags": [
+        "python",
+        "data structures"
+      ],
+      "question": "Write a function top_k_frequent(words, k) that returns the k most frequent words, ties broken alphabetically. Explain your approach and complexity.",
+      "key_points": [
+        "Count with a hash map or Counter",
+        "Sort by negative count then word",
+        "Heap alternative for O(n log k)",
+        "Tie-breaking rule"
+      ],
+      "language": "python",
+      "function": "top_k_frequent",
+      "starter": "def top_k_frequent(words, k):\n    pass\n",
+      "tests": [
+        {
+          "args": [
+            [
+              "a",
+              "b",
+              "a",
+              "c",
+              "b",
+              "a"
+            ],
+            2
+          ],
+          "expected": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "args": [
+            [
+              "x",
+              "y",
+              "z"
+            ],
+            2
+          ],
+          "expected": [
+            "x",
+            "y"
+          ]
+        },
+        {
+          "args": [
+            [
+              "love",
+              "i",
+              "love",
+              "code",
+              "i"
+            ],
+            2
+          ],
+          "expected": [
+            "i",
+            "love"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cd8",
+      "type": "coding",
+      "roles": [
+        "Software Engineer",
+        "Backend Developer",
+        "Frontend Developer"
+      ],
+      "difficulty": 1,
+      "tags": [
+        "algorithms",
+        "python"
+      ],
+      "question": "Write a function binary_search(nums, target) that returns the index of target in a sorted list, or -1 if it's not present. Explain your approach and complexity.",
+      "key_points": [
+        "Low and high pointers",
+        "Compare middle element and halve the range",
+        "Loop condition low <= high",
+        "O(log n) time"
+      ],
+      "language": "python",
+      "function": "binary_search",
+      "starter": "def binary_search(nums, target):\n    pass\n",
+      "tests": [
+        {
+          "args": [
+            [
+              1,
+              3,
+              5,
+              7,
+              9
+            ],
+            7
+          ],
+          "expected": 3
+        },
+        {
+          "args": [
+            [
+              1,
+              3,
+              5,
+              7,
+              9
+            ],
+            4
+          ],
+          "expected": -1
+        },
+        {
+          "args": [
+            [],
+            1
+          ],
+          "expected": -1
+        },
+        {
+          "args": [
+            [
+              2
+            ],
+            2
+          ],
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "id": "hr1",
+      "type": "hr",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 1,
+      "tags": [],
+      "question": "Why do you want to work for our company?",
+      "key_points": [
+        "Shows research about the company",
+        "Links company mission or product to personal goals",
+        "Specific, not generic",
+        "Enthusiasm"
+      ]
+    },
+    {
+      "id": "hr2",
+      "type": "hr",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 1,
+      "tags": [],
+      "question": "What are your greatest strengths?",
+      "key_points": [
+        "2-3 relevant strengths",
+        "A concrete example for each",
+        "Ties strengths to the role"
+      ]
+    },
+    {
+      "id": "hr3",
+      "type": "hr",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 2,
+      "tags": [],
+      "question": "What is your biggest weakness, and what are you doing about it?",
+      "key_points": [
+        "A real but non-critical weakness",
+        "Self-awareness",
+        "Concrete steps taken to improve",
+        "Evidence of progress"
+      ]
+    },
+    {
+      "id": "hr4",
+      "type": "hr",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 1,
+      "tags": [],
+      "question": "Where do you see yourself in five years?",
+      "key_points": [
+        "Realistic career goals",
+        "Growth aligned with the role/company",
+        "Commitment and ambition balanced"
+      ]
+    },
+    {
+      "id": "hr5",
+      "type": "hr",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 2,
+      "tags": [],
+      "question": "Why are you leaving your current job, or why are you looking for a job now?",
+      "key_points": [
+        "Positive framing",
+        "No badmouthing of previous employer",
+        "Focus on growth and fit"
+      ]
+    },
+    {
+      "id": "hr6",
+      "type": "hr",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 2,
+      "tags": [],
+      "question": "What are your salary expectations for this role?",
+      "key_points": [
+        "Researched market range",
+        "Flexible but confident",
+        "Focus on total value / role fit",
+        "Gives a range, not a single number"
+      ]
+    },
+    {
+      "id": "hr7",
+      "type": "hr",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 1,
+      "tags": [],
+      "question": "Are you comfortable relocating or working in shifts if the role requires it?",
+      "key_points": [
+        "Clear, honest answer",
+        "Mentions constraints if any",
+        "Positive, flexible attitude"
+      ]
+    },
+    {
+      "id": "hr8",
+      "type": "hr",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 1,
+      "tags": [],
+      "question": "What is your notice period, and when could you join?",
+      "key_points": [
+        "Clear timeline",
+        "Honest about constraints",
+        "Willingness to manage handover professionally"
+      ]
+    },
+    {
+      "id": "hr9",
+      "type": "hr",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 2,
+      "tags": [],
+      "question": "Why should we hire you over other candidates?",
+      "key_points": [
+        "Unique combination of skills",
+        "Evidence from past work",
+        "Fit with company needs",
+        "Confident, not arrogant"
+      ]
+    },
+    {
+      "id": "hr10",
+      "type": "hr",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 2,
+      "tags": [],
+      "question": "How do you handle pressure and tight deadlines?",
+      "key_points": [
+        "Prioritisation method",
+        "A concrete example",
+        "Staying calm and communicating",
+        "Outcome"
+      ]
+    },
+    {
+      "id": "hr11",
+      "type": "hr",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 2,
+      "tags": [],
+      "question": "Tell me about a time you had a disagreement with a manager or a teammate. How did you resolve it?",
+      "key_points": [
+        "Specific situation",
+        "Respectful communication",
+        "Focus on the problem, not the person",
+        "Resolution and lesson"
+      ]
+    },
+    {
+      "id": "hr12",
+      "type": "hr",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 2,
+      "tags": [],
+      "question": "Describe your ideal work environment and team culture.",
+      "key_points": [
+        "Honest preferences",
+        "Alignment with the company's culture",
+        "Collaboration and growth"
+      ]
+    },
+    {
+      "id": "hr13",
+      "type": "hr",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 2,
+      "tags": [],
+      "question": "How do you keep learning and improving your skills?",
+      "key_points": [
+        "Specific resources or habits",
+        "Recent example of something learned",
+        "Applying learning at work"
+      ]
+    },
+    {
+      "id": "hr14",
+      "type": "hr",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 2,
+      "tags": [],
+      "question": "Can you explain this gap in your resume, or a time your career didn't go as planned?",
+      "key_points": [
+        "Honest, brief explanation",
+        "What was learned or done in that time",
+        "Positive forward focus"
+      ]
+    },
+    {
+      "id": "hr15",
+      "type": "hr",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 3,
+      "tags": [],
+      "question": "Tell me about a time you made a mistake at work. What happened and what did you learn?",
+      "key_points": [
+        "Owns the mistake",
+        "Actions to fix it",
+        "Lesson learned",
+        "Changed behaviour afterwards"
+      ]
+    },
+    {
+      "id": "hr16",
+      "type": "hr",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 1,
+      "tags": [],
+      "question": "What motivates you at work?",
+      "key_points": [
+        "Genuine motivators",
+        "Connection to the role",
+        "Example"
+      ]
+    },
+    {
+      "id": "hr17",
+      "type": "hr",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 3,
+      "tags": [],
+      "question": "If you received two offers, ours and another with a higher salary, how would you decide?",
+      "key_points": [
+        "Values beyond salary: growth, learning, culture",
+        "Honest and mature reasoning",
+        "Respectful of both offers"
+      ]
+    },
+    {
+      "id": "hr18",
+      "type": "hr",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 2,
+      "tags": [],
+      "question": "How would your previous manager or teammates describe you?",
+      "key_points": [
+        "2-3 traits",
+        "Backed by examples or feedback received",
+        "Self-aware and honest"
+      ]
+    },
+    {
+      "id": "hr19",
+      "type": "hr",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 3,
+      "tags": [],
+      "question": "How do you handle receiving work you believe is unethical or against company policy?",
+      "key_points": [
+        "Clear ethical stance",
+        "Escalation through proper channels",
+        "Professional communication"
+      ]
+    },
+    {
+      "id": "hr20",
+      "type": "hr",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 1,
+      "tags": [],
+      "question": "What do you know about our company and this role?",
+      "key_points": [
+        "Researched the company's product/market",
+        "Understands role responsibilities",
+        "Connects own skills to the role"
+      ]
+    },
+    {
+      "id": "hr21",
+      "type": "hr",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 2,
+      "tags": [],
+      "question": "How do you balance work and personal life?",
+      "key_points": [
+        "Healthy boundaries",
+        "Reliability on commitments",
+        "Flexibility when needed"
+      ]
+    },
+    {
+      "id": "hr22",
+      "type": "hr",
+      "roles": [
+        "any"
+      ],
+      "difficulty": 1,
+      "tags": [],
+      "question": "Do you have any questions for us?",
+      "key_points": [
+        "Asks thoughtful questions about the team, role or growth",
+        "Shows genuine interest",
+        "Avoids only asking about salary/leave"
+      ]
+    }
   ]
 }

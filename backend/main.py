@@ -7,7 +7,7 @@ from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import analysis, auth, config, db, interview as engine, llm, resume
+from . import analysis, ats, auth, config, db, interview as engine, llm, resume
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 app = FastAPI(title="InterviewIQ", version="1.0")
@@ -33,6 +33,7 @@ def public_turn(t: dict) -> dict:
         "coding": {k: meta[k] for k in ("function", "starter", "tests", "language") if k in meta} or None,
         "personalised": bool(meta.get("personalised")),
         "adapted": meta.get("adapted"),
+        "flow": bool(meta.get("flow")),
     }
 
 
@@ -81,14 +82,20 @@ async def finalize(conn, iv: dict) -> dict:
 def greeting(name: str, iv: dict) -> str:
     n = len(iv["plan"])
     first = name.split()[0] if name else "there"
+    minutes = max(5, round(n * 2.5 / 5) * 5)
+    length = f"about {minutes} minutes" if n < 20 else "about an hour"
+    if iv["mode"] == "hr":
+        intro = f"I'm Aria from the HR team, and this is your HR round for the {iv['role']} role"
+    else:
+        intro = f"I'm Aria, and I'll be conducting your {iv['role']} interview"
     if iv["persona"] == "strict":
-        return (f"Hello {first}. I'm Aria, and I'll be conducting your {iv['role']} interview. "
-                f"We have {n} questions. I'll be looking for precise, well-reasoned answers. Let's begin.")
+        return (f"Hello {first}. {intro}. We have {n} questions, {length}. "
+                "I'll be looking for precise, well-reasoned answers. Let's begin.")
     if iv["persona"] == "neutral":
-        return (f"Hello {first}, I'm Aria. Today's interview is for the {iv['role']} role and has {n} questions. "
+        return (f"Hello {first}, {intro}. It has {n} questions and takes {length}. "
                 "Take a moment to think before answering. Let's start.")
-    return (f"Hi {first}! I'm Aria, and I'll be your interviewer today for the {iv['role']} role. "
-            f"We'll go through {n} questions. Relax, think out loud, and let's get started.")
+    return (f"Hi {first}! {intro}. We'll chat through {n} questions, {length}. "
+            "Relax, think out loud, and treat it like a conversation. Let's get started.")
 
 
 # --------------------------------------------------------------------------- auth
@@ -189,13 +196,29 @@ def delete_resume(user: dict = Depends(auth.current_user)):
     return {"ok": True}
 
 
+# --------------------------------------------------------------------------- ATS score
+
+class AtsIn(BaseModel):
+    jd: str = Field(min_length=1, max_length=8000)
+
+
+@app.post("/api/ats")
+async def ats_score(body: AtsIn, user: dict = Depends(auth.current_user)):
+    resume_text = (user.get("resume_text") or "").strip()
+    if not resume_text:
+        raise HTTPException(400, "Upload your resume first, then check it against a job description.")
+    if len(body.jd.split()) < 15:
+        raise HTTPException(400, "Paste the full job description (at least a few sentences) for an accurate score.")
+    return await ats.check(resume_text, body.jd)
+
+
 # --------------------------------------------------------------------------- interviews
 
 class InterviewIn(BaseModel):
     role: str
-    mode: Literal["technical", "behavioral", "mixed"] = "mixed"
+    mode: Literal["technical", "behavioral", "mixed", "hr"] = "mixed"
     difficulty: int = Field(2, ge=1, le=3)
-    n_questions: int = Field(5, ge=3, le=10)
+    n_questions: int = Field(5, ge=3, le=25)
     include_coding: bool = False
     persona: Literal["friendly", "neutral", "strict"] = "friendly"
     jd: str = Field("", max_length=6000)
@@ -208,15 +231,17 @@ async def create_interview(body: InterviewIn, user: dict = Depends(auth.current_
         raise HTTPException(400, "Unknown role")
     profile = db.loads(user.get("profile_json"), None) if body.use_resume else None
     skills = (profile or {}).get("skills", [])
-    plan = engine.build_plan(body.role, body.mode, body.difficulty, body.n_questions, body.include_coding, skills)
-    plan = await engine.personalise(plan, body.role, body.difficulty, profile, body.jd, body.persona)
+    include_coding = body.include_coding and body.mode != "hr"
+    plan = engine.build_plan(body.role, body.mode, body.difficulty, body.n_questions, include_coding, skills,
+                             placeholders=llm.is_available())
+    plan = await engine.personalise(plan, body.role, body.difficulty, profile, body.jd, body.persona, body.mode)
     if not plan:
         raise HTTPException(500, "Couldn't build a question plan")
     with db.connect() as conn:
         cur = conn.execute(
             "INSERT INTO interviews (user_id, role, mode, difficulty, n_questions, include_coding, persona, jd, plan_json, created_at)"
             " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (user["id"], body.role, body.mode, body.difficulty, len(plan), int(body.include_coding), body.persona,
+            (user["id"], body.role, body.mode, body.difficulty, len(plan), int(include_coding), body.persona,
              body.jd, db.dumps(plan), db.now()))
         iv_id = cur.lastrowid
         insert_turn(conn, iv_id, 0, 1, "main", plan[0])
@@ -292,7 +317,7 @@ async def submit_answer(interview_id: int, body: AnswerIn, user: dict = Depends(
         elif current["main_no"] < len(iv["plan"]):
             conn.commit()  # don't hold the SQLite write lock while waiting on the AI
             turns_now = [dict(t, answer=answer, eval=evaluation) if t["idx"] == current["idx"] else t for t in turns]
-            await engine.adapt_next(iv["plan"], current["main_no"], iv["role"], evaluation["action"],
+            await engine.adapt_next(iv["plan"], current["main_no"], iv, evaluation["action"],
                                     turns_now, db.loads(user.get("profile_json"), None))
             conn.execute("UPDATE interviews SET plan_json = ? WHERE id = ?", (db.dumps(iv["plan"]), interview_id))
             new_turn = insert_turn(conn, interview_id, next_idx, current["main_no"] + 1, "main",

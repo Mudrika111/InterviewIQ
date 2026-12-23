@@ -17,7 +17,11 @@ server: no GPU, no Docker, no local AI model.
 | 🎙️ Voice interview | The interviewer speaks questions (browser `speechSynthesis`); you answer out loud (Web Speech API) with a live transcript |
 | 🤖 AI-written interview | With an AI key, every spoken question is written fresh for your role, difficulty and persona (the bank is only a fallback) |
 | 📄 Resume-aware questions | Upload a PDF; the AI extracts skills and projects and asks about *your* work |
+| 🎯 ATS resume score | Paste a job description to get a 0-100 match score, matched / missing keywords, a category breakdown, improvement tips and AI bullet rewrites (keyword checks work offline too) |
 | 🧾 Job-description tailoring | Paste a JD to get questions targeted at it |
+| 💬 Go-with-the-flow conversation | With AI, every next question is written live: it bridges from your last answer and picks up on tools or projects you mentioned, while still covering the planned topics |
+| ⏱️ Up to 1-hour interviews | Choose 10 / 20 / 30 / 45 / 60 minutes (5 to 24 questions plus follow-ups); long interviews ramp from warm-up to deep-dive and close with HR questions |
+| 🤝 HR round | A dedicated HR interview (motivation, strengths and weaknesses, salary, notice period, culture fit, conflict), scored by an "HR manager" rubric |
 | 🧠 Adaptive follow-ups | Vague or incomplete answer → a probing follow-up question |
 | 📈 Adaptive difficulty | Strong answer → the AI writes a harder next question; struggling → an easier one (aware of the conversation so far) |
 | 🔁 Resilient AI calls | Rate limits / server errors are retried; if both Groq and Gemini keys are set, the other one is used as a backup |
