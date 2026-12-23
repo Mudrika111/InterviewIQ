@@ -3,25 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>InterviewIQ: AI Mock Interviews</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234f46e5'/><text x='16' y='22' font-size='16' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'>IQ</text></svg>" />
+  <title>InterviewIQ: interview practice</title>
+  <meta name="theme-color" content="#f6f4ef" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231a1915'/><text x='16' y='22.5' font-size='17' font-family='Georgia,serif' font-style='italic' fill='%23f6f4ef' text-anchor='middle'>iq</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="nav" id="nav" hidden>
-    <a class="brand" href="#/"><span class="logo">IQ</span> InterviewIQ</a>
-    <nav class="nav-links">
-      <a href="#/" data-route="dashboard">Dashboard</a>
-      <a href="#/new" data-route="new">New interview</a>
-      <a href="#/ats" data-route="ats">ATS score</a>
-    </nav>
-    <div class="nav-right">
-      <span class="ai-pill" id="ai-pill"></span>
-      <span class="nav-user" id="nav-user"></span>
-      <button class="btn ghost sm" id="logout-btn">Sign out</button>
-    </div>
-  </header>
-  <main id="app" class="app"></main>
+  <div class="shell">
+    <aside class="side" id="nav" hidden>
+      <a class="brand" href="#/">Interview<em>IQ</em></a>
+      <nav class="nav-links">
+        <a href="#/" data-route="dashboard"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20H4z"/><path d="M10 20v-6h4v6"/></svg><span>Overview</span></a>
+        <a href="#/new" data-route="new"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg><span>New interview</span></a>
+        <a href="#/ats" data-route="ats"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m9 14 2 2 4-4"/></svg><span>Resume check</span></a>
+      </nav>
+      <div class="side-foot">
+        <span class="ai-pill" id="ai-pill"></span>
+        <div class="me">
+          <span class="avatar" id="nav-avatar"></span>
+          <div><b id="nav-user"></b><button class="linkbtn" id="logout-btn">Sign out</button></div>
+        </div>
+      </div>
+    </aside>
+    <main id="app" class="app"></main>
+  </div>
   <div id="toast" class="toast" hidden></div>
   <script src="app.js"></script>
 </body>
