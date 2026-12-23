@@ -31,6 +31,10 @@ const PATHS = {
   print: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
   chev: '<path d="m9 6 6 6-6 6"/>',
   file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/>',
+  chart: '<path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 14 4-4 3 3 5-6"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8 20h8"/>',
+  flame: '<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 1.5 1 2.5 2 3 0-3 .5-5.5.5-8z"/>',
 };
 const icon = (name, cls = "i") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[name] || ""}</svg>`;
 const DIM_LABELS = { correctness: "Accuracy", depth: "Depth", clarity: "Clarity", relevance: "Relevance" };
@@ -232,7 +236,7 @@ function renderAuth() {
   app.innerHTML = `
   <section class="auth">
     <div class="auth-hero">
-      <a class="brand" href="#/login">Interview<em>IQ</em></a>
+      <a class="brand" href="#/login"><span>Interview<em>IQ</em></span></a>
       <h1>Rehearse the interview <em>before</em> it counts.</h1>
       <p class="lead">A spoken mock interview that reads your resume, listens to your answers and pushes back like a real interviewer.</p>
       <ol class="steps">
@@ -300,16 +304,16 @@ function lineChart(points) {
   const x = (i) => pl + (i * (W - pl - pr)) / (points.length - 1);
   const y = (v) => pt + (1 - v / 100) * (H - pt - pb);
   const grid = [0, 50, 100].map((v) =>
-    `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" stroke="#ece9e1"/><text x="${pl - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#a19c92" font-family="Geist, sans-serif">${v}</text>`).join("");
+    `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" stroke="#edf1f6"/><text x="${pl - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#94a3b8" font-family="Plus Jakarta Sans, sans-serif">${v}</text>`).join("");
   const path = points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.score).toFixed(1)}`).join(" ");
   const area = `${path} L${x(points.length - 1)},${y(0)} L${x(0)},${y(0)} Z`;
   const step = Math.ceil(points.length / 6);
   const labels = points.map((p, i) => (i % step === 0 || i === points.length - 1)
-    ? `<text x="${x(i)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === points.length - 1 ? "end" : "middle"}" font-size="11" fill="#a19c92" font-family="Geist, sans-serif">${esc(fmtDate(p.date).split(" ").slice(0, 2).join(" "))}</text>` : "").join("");
+    ? `<text x="${x(i)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === points.length - 1 ? "end" : "middle"}" font-size="11" fill="#94a3b8" font-family="Plus Jakarta Sans, sans-serif">${esc(fmtDate(p.date).split(" ").slice(0, 2).join(" "))}</text>` : "").join("");
   const last = points.length - 1;
-  const dots = points.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.score)}" r="${i === last ? 4.5 : 3}" fill="${i === last ? "#1f4d3a" : "#fff"}" stroke="#1f4d3a" stroke-width="1.6"><title>${esc(p.role)}: ${p.score}</title></circle>`).join("");
+  const dots = points.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.score)}" r="${i === last ? 4.5 : 3}" fill="${i === last ? "#2563eb" : "#fff"}" stroke="#2563eb" stroke-width="2"><title>${esc(p.role)}: ${p.score}</title></circle>`).join("");
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Score trend">
-    ${grid}<path d="${area}" fill="#1f4d3a" fill-opacity=".05"/><path d="${path}" fill="none" stroke="#1f4d3a" stroke-width="1.8" stroke-linejoin="round"/>${dots}${labels}</svg>`;
+    <defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2563eb" stop-opacity=".18"/><stop offset="1" stop-color="#2563eb" stop-opacity="0"/></linearGradient></defs>${grid}<path d="${area}" fill="url(#ga)"/><path d="${path}" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${dots}${labels}</svg>`;
 }
 
 function dimBars(dims, max = 5) {
@@ -353,7 +357,7 @@ async function renderDashboard() {
     ? "This is your practice space. Everything here is shaped by your resume and your answers."
     : `${stats.count} interview${stats.count > 1 ? "s" : ""} so far${streak > 1 ? `, and a ${streak}-day streak` : ""}. ${stats.latest != null && stats.average != null
         ? (stats.latest >= stats.average ? "Your last one was above your average." : "Your last one dipped below your average; let's win it back.") : ""}`;
-  const metric = (label, value, unit = "") => `<div class="metric"><div class="label">${label}</div><div class="value">${value ?? "–"}${value != null && unit ? `<small>${unit}</small>` : ""}</div></div>`;
+  const metric = (label, value, unit, n, ic) => `<div class="metric c${n}"><span class="badge">${icon(ic)}</span><div><div class="label">${label}</div><div class="value">${value ?? "–"}${value != null && unit ? `<small>${unit}</small>` : ""}</div></div></div>`;
 
   app.innerHTML = `
     <header class="page-head">
@@ -367,10 +371,10 @@ async function renderDashboard() {
     </section>
 
     <section class="metrics">
-      ${metric("Interviews", stats.count)}
-      ${metric("Average score", stats.average, "/100")}
-      ${metric("Personal best", stats.best, "/100")}
-      ${metric("Practice streak", streak || (stats.count ? 0 : null), streak === 1 ? "day" : "days")}
+      ${metric("Interviews", stats.count, "", 1, "mic")}
+      ${metric("Average score", stats.average, "/100", 2, "chart")}
+      ${metric("Personal best", stats.best, "/100", 3, "trophy")}
+      ${metric("Practice streak", streak || (stats.count ? 0 : null), streak === 1 ? "day" : "days", 4, "flame")}
     </section>
 
     <div class="grid g3 mt">
@@ -559,7 +563,8 @@ function renderSetup() {
           <div><label class="field">Difficulty</label>${segmented("difficulty", [[1, "Easy"], [2, "Medium"], [3, "Hard"]], form.difficulty)}</div>
           <div><label class="field">Interviewer</label>${segmented("persona", [["friendly", "Friendly"], ["neutral", "Neutral"], ["strict", "Strict"]], form.persona)}</div>
         </div>
-        <label class="toggle"><input type="checkbox" id="coding" /> Include a live Python coding question</label>
+        <div><label class="toggle"><input type="checkbox" id="coding" /> Include a live Python coding question</label>
+          <div class="small muted" id="coding-hint" style="margin:4px 0 0 44px"></div></div>
       </div>
     </section>
 
@@ -608,11 +613,27 @@ function renderSetup() {
     form[key] = key === "difficulty" || key === "n_questions" ? Number(b.dataset.v) : b.dataset.v;
     $$("button", seg).forEach((x) => x.classList.toggle("on", x === b));
   }));
+  // Coding rounds only exist in Mixed / Technical interviews. Turning coding on from HR or
+  // Behavioral switches the type to Mixed (and says so) instead of silently locking the switch.
+  const modeSeg = $('[data-seg="mode"]');
+  function setMode(mode) {
+    form.mode = mode;
+    $$("button", modeSeg).forEach((x) => x.classList.toggle("on", x.dataset.v === mode));
+  }
+  $("#coding").addEventListener("change", (e) => {
+    if (e.target.checked && (form.mode === "hr" || form.mode === "behavioral")) {
+      const from = form.mode === "hr" ? "HR round" : "Behavioral";
+      setMode("mixed");
+      toast(`Coding needs a technical part, so we switched ${from} to Mixed.`);
+    }
+    syncForm();
+  });
   function syncForm() {
     $("#nq").textContent = `· ${form.n_questions} questions plus follow-ups`;
     const coding = $("#coding");
-    coding.disabled = form.mode === "hr" || form.mode === "behavioral";
-    if (coding.disabled) coding.checked = false;
+    if (form.mode === "hr" || form.mode === "behavioral") coding.checked = false;
+    $("#coding-hint").textContent = coding.checked ? "A Python problem you solve and test right in the browser."
+      : form.mode === "hr" || form.mode === "behavioral" ? "Turning this on switches the interview to Mixed." : "";
     const len = (LENGTHS.find(([n]) => n === form.n_questions) || [0, ""])[1];
     const kind = form.mode === "hr" ? "HR round" : `${form.mode} interview`;
     $("#summary-line").textContent = `${len} ${kind} · ${form.role}`;
@@ -1008,10 +1029,10 @@ async function renderInterview(id) {
 
 function ring(score) {
   const r = 80, c = 2 * Math.PI * r;
-  const color = { good: "#2e7650", warn: "#b07a22", bad: "#a8402b" }[scoreClass(score)] || "#1a1915";
+  const color = { good: "#059669", warn: "#d97706", bad: "#dc2626" }[scoreClass(score)] || "#2563eb";
   return `<div class="ring"><svg width="180" height="180" viewBox="0 0 180 180">
-    <circle cx="90" cy="90" r="${r}" fill="none" stroke="#ece9e1" stroke-width="6"/>
-    <circle cx="90" cy="90" r="${r}" fill="none" stroke="${color}" stroke-width="6"
+    <circle cx="90" cy="90" r="${r}" fill="none" stroke="#edf1f6" stroke-width="12"/>
+    <circle cx="90" cy="90" r="${r}" fill="none" stroke="${color}" stroke-width="12" stroke-linecap="round"
       stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - score / 100)}" style="transition:stroke-dashoffset 1s"/></svg>
     <div class="num"><div><b>${Math.round(score)}</b><span>out of 100</span></div></div></div>`;
 }
@@ -1047,7 +1068,7 @@ async function renderReport(id) {
     ${ring(r.overall_score)}
     <div>
       <div class="eyebrow">${esc(iv.role)} · ${esc(mode)} · ${fmtDate(iv.completed_at)}</div>
-      <h1>${esc(r.verdict)}<span style="color:var(--faint)">.</span> <em style="font-size:.62em">${esc(VERDICT_LINES[r.verdict] || "")}</em></h1>
+      <h1>${esc(r.verdict)}<em>${esc(VERDICT_LINES[r.verdict] || "")}</em></h1>
       <p class="lede" style="margin-top:0">${esc(r.summary)}</p>
       <div class="meta" style="margin-top:14px"><span>${r.questions_answered} of ${r.questions_total} questions answered</span><span>${["", "Easy", "Medium", "Hard"][iv.difficulty] || ""} difficulty</span><span>${esc(iv.persona[0].toUpperCase() + iv.persona.slice(1))} interviewer</span><span>${byAi ? "Scored by AI" : "Scored by rule-based evaluator"}</span></div>
     </div>
