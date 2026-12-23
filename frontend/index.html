@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InterviewIQ: AI Mock Interviews</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234f46e5'/><text x='16' y='22' font-size='16' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'>IQ</text></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="nav" id="nav" hidden>
+    <a class="brand" href="#/"><span class="logo">IQ</span> InterviewIQ</a>
+    <nav class="nav-links">
+      <a href="#/" data-route="dashboard">Dashboard</a>
+      <a href="#/new" data-route="new">New interview</a>
+    </nav>
+    <div class="nav-right">
+      <span class="ai-pill" id="ai-pill"></span>
+      <span class="nav-user" id="nav-user"></span>
+      <button class="btn ghost sm" id="logout-btn">Sign out</button>
+    </div>
+  </header>
+  <main id="app" class="app"></main>
+  <div id="toast" class="toast" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
