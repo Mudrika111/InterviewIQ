@@ -12,7 +12,9 @@ const ROLE_ICONS = {
   "Data Analyst": "📊", "Data Scientist / ML Engineer": "🧠",
 };
 const DIM_LABELS = { correctness: "Accuracy", depth: "Depth", clarity: "Clarity", relevance: "Relevance" };
-const TYPE_LABELS = { technical: "Technical", behavioral: "Behavioral", coding: "Coding" };
+const TYPE_LABELS = { technical: "Technical", behavioral: "Behavioral", coding: "Coding", hr: "HR" };
+// Interview length -> number of main questions (about 2.5 min each including follow-ups)
+const LENGTHS = [[5, "10 min"], [8, "20 min"], [12, "30 min"], [18, "45 min"], [24, "1 hour"]];
 
 // ------------------------------------------------------------------ utilities
 
@@ -428,11 +430,11 @@ function renderSetup() {
       <div><label class="field">Role</label>
         <div class="role-grid">${roles.map((r) => `<button type="button" class="role-card ${r === form.role ? "on" : ""}" data-role="${esc(r)}"><span class="e">${ROLE_ICONS[r] || "💼"}</span><b>${esc(r)}</b></button>`).join("")}</div></div>
       <div class="grid g2">
-        <div><label class="field">Interview type</label>${segmented("mode", [["mixed", "Mixed"], ["technical", "Technical"], ["behavioral", "Behavioral"]], form.mode)}</div>
+        <div><label class="field">Interview type</label>${segmented("mode", [["mixed", "Mixed"], ["technical", "Technical"], ["behavioral", "Behavioral"], ["hr", "🤝 HR round"]], form.mode)}</div>
         <div><label class="field">Difficulty</label>${segmented("difficulty", [[1, "Easy"], [2, "Medium"], [3, "Hard"]], form.difficulty)}</div>
         <div><label class="field">Interviewer style</label>${segmented("persona", [["friendly", "😊 Friendly"], ["neutral", "🙂 Neutral"], ["strict", "🧐 Strict"]], form.persona)}</div>
-        <div><label class="field">Number of questions: <span id="nq">${form.n_questions}</span> <span class="hint">(about ${form.n_questions * 2} min)</span></label>
-          <input type="range" min="3" max="10" value="${form.n_questions}" id="n-range" /></div>
+        <div><label class="field">Interview length <span class="hint" id="nq">(${form.n_questions} questions + follow-ups)</span></label>
+          ${segmented("n_questions", LENGTHS, form.n_questions)}</div>
       </div>
       <div class="grid g2">
         <label class="toggle"><input type="checkbox" id="coding" /> Include a live coding question (Python)</label>
@@ -472,14 +474,17 @@ function renderSetup() {
     const b = e.target.closest("button");
     if (!b) return;
     const key = seg.dataset.seg;
-    form[key] = key === "difficulty" ? Number(b.dataset.v) : b.dataset.v;
+    form[key] = key === "difficulty" || key === "n_questions" ? Number(b.dataset.v) : b.dataset.v;
     $$("button", seg).forEach((x) => x.classList.toggle("on", x === b));
   }));
-  $("#n-range").addEventListener("input", (e) => {
-    form.n_questions = Number(e.target.value);
-    $("#nq").textContent = form.n_questions;
-    $(".hint", $("#nq").parentElement).textContent = `(about ${form.n_questions * 2} min)`;
-  });
+  const syncForm = () => {
+    $("#nq").textContent = `(${form.n_questions} questions + follow-ups)`;
+    const coding = $("#coding");
+    coding.disabled = form.mode === "hr" || form.mode === "behavioral";
+    if (coding.disabled) coding.checked = false;
+  };
+  $$("[data-seg]").forEach((seg) => seg.addEventListener("click", syncForm));
+  syncForm();
 
   $("#start").addEventListener("click", async () => {
     form.include_coding = $("#coding").checked;
@@ -780,6 +785,7 @@ async function renderInterview(id) {
     const badges = [`<span class="chip">${TYPE_LABELS[turn.qtype] || turn.qtype}</span>`];
     if (turn.kind === "followup") badges.push('<span class="chip warn">Follow-up</span>');
     if (turn.personalised) badges.push('<span class="chip primary">From your resume / JD</span>');
+    if (turn.flow && !turn.adapted) badges.push('<span class="chip">💬 Follows your answer</span>');
     if (turn.adapted === "harder") badges.push('<span class="chip good">↑ Harder: you\'re doing well</span>');
     if (turn.adapted === "easier") badges.push('<span class="chip">↓ Adjusted difficulty</span>');
     $("#badges").innerHTML = badges.join("");
