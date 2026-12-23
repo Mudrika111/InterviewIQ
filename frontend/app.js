@@ -336,8 +336,8 @@ function resumeCard(profile) {
         <textarea id="resume-text" placeholder="Paste your resume here…" class="mt"></textarea>
         <button class="btn sm mt" id="resume-text-btn">Save resume text</button></details>`;
   }
-  const skills = (profile.skills || []).slice(0, 14).map((s) => `<li>${esc(s)}</li>`).join("");
-  const projects = (profile.projects || []).slice(0, 3).map((p) => `<li><b style="font-weight:500">${esc(p.name)}</b><br><span class="muted small">${esc(p.description || "")}</span></li>`).join("");
+  const skills = (profile.skills || []).map((s) => `<li>${esc(s)}</li>`).join("");
+  const projects = (profile.projects || []).map((p) => `<li><b style="font-weight:500">${esc(p.name)}</b><br><span class="muted small">${esc(p.description || "")}</span></li>`).join("");
   return `
     <div class="card-head"><h3>Your resume</h3><button class="btn quiet sm" id="resume-remove">Remove</button></div>
     ${profile.summary ? `<p class="small" style="color:var(--ink-2)">${esc(profile.summary)}</p>` : ""}
@@ -403,6 +403,7 @@ async function renderDashboard() {
   $$("[data-del]").forEach((b) => b.addEventListener("click", async () => {
     if (!confirm("Delete this interview and its report?")) return;
     await api(`/api/interviews/${b.dataset.del}`, { method: "DELETE" });
+    localStorage.removeItem(`iq_draft_${b.dataset.del}`);
     toast("Interview deleted");
     renderDashboard();
   }));
@@ -805,7 +806,9 @@ async function renderInterview(id) {
   const p = prefs();
   let turn = iv.turn;
   let prog = iv.progress;
-  let lastTest = null;
+  let sending = false; // answer is on its way: inputs are locked
+  // The unsent answer is kept in this browser, so a refresh doesn't lose it.
+  const draftKey = `iq_draft_${id}`;
   let busy = false;
 
   app.innerHTML = `
@@ -867,6 +870,7 @@ async function renderInterview(id) {
     answerEl.value = finalText;
     $("#interim").textContent = interim;
     updateMetrics();
+    saveDraft();
   }, (msg) => { toast(msg, true); setMic(false); });
 
   if (!recorder.supported) {
@@ -882,6 +886,20 @@ async function renderInterview(id) {
     micBtn.classList.toggle("rec", on);
     micBtn.innerHTML = on ? STOP_SVG : MIC_SVG;
     $("#mic-hint").textContent = on ? "Listening… click to stop" : recorder.supported ? "Click the mic to continue speaking" : $("#mic-hint").textContent;
+  }
+
+  function saveDraft() {
+    if (sending) return;
+    try {
+      localStorage.setItem(draftKey, JSON.stringify({ idx: turn.idx, answer: answerEl.value, seconds: recorder.elapsed(),
+        code: turn.coding ? $("#code").value : null }));
+    } catch { /* storage full or blocked: carry on without a draft */ }
+  }
+  function loadDraft() {
+    try {
+      const d = JSON.parse(localStorage.getItem(draftKey) || "null");
+      return d && d.idx === turn.idx ? d : null;
+    } catch { return null; }
   }
 
   function updateMetrics() {
@@ -904,7 +922,8 @@ async function renderInterview(id) {
     window.speechSynthesis?.cancel();
     setMic(!recorder.active);
   });
-  answerEl.addEventListener("input", updateMetrics);
+  answerEl.addEventListener("input", () => { updateMetrics(); saveDraft(); });
+  $("#code").addEventListener("input", saveDraft);
 
   // code editor: Tab inserts spaces
   $("#code").addEventListener("keydown", (e) => {
@@ -912,6 +931,7 @@ async function renderInterview(id) {
     e.preventDefault();
     const el = e.target, s = el.selectionStart;
     el.setRangeText("    ", s, el.selectionEnd, "end");
+    saveDraft();
   });
 
   async function runTests() {
@@ -919,13 +939,16 @@ async function renderInterview(id) {
     const box = $("#test-results");
     box.hidden = false;
     box.innerHTML = `<span class="muted">${pySandbox.warm ? "Running tests…" : "Loading Python in your browser (first run takes a few seconds)…"}</span>`;
-    $("#run-tests").disabled = true;
+    // One run at a time, and the code can't change under it.
+    $("#run-tests").disabled = $("#submit").disabled = $("#code").readOnly = true;
     const res = await pySandbox.run($("#code").value, c.function, c.tests);
-    $("#run-tests").disabled = false;
+    if (!sending) {
+      $("#run-tests").disabled = $("#code").readOnly = false;
+      $("#submit").disabled = busy;
+    }
     if (!res.ok || res.data.error) {
       box.innerHTML = `<div class="fail">✗ ${esc(res.error || res.data.error)}</div>`;
-      lastTest = { passed: 0, total: c.tests.length };
-      return lastTest;
+      return { passed: 0, total: c.tests.length };
     }
     const results = res.data.results;
     const passed = results.filter((r) => r.pass).length;
@@ -935,8 +958,7 @@ async function renderInterview(id) {
         const call = `${c.function}(${t.args.map((a) => JSON.stringify(a)).join(", ")})`;
         return `<div class="${r.pass ? "pass" : "fail"}">${r.pass ? "✓" : "✗"} ${esc(call)} → ${esc(r.got)}${r.pass ? "" : ` <span class="muted">(expected ${esc(JSON.stringify(t.expected))})</span>`}</div>`;
       }).join("") + (res.stdout ? `<div class="muted">stdout: ${esc(res.stdout)}</div>` : "");
-    lastTest = { passed, total: results.length };
-    return lastTest;
+    return { passed, total: results.length };
   }
   $("#run-tests").addEventListener("click", runTests);
 
@@ -952,15 +974,15 @@ async function renderInterview(id) {
     const pct = ((prog.current - 1) / prog.total) * 100;
     $("#prog-bar").style.width = `${pct}%`;
     $("#prog-text").textContent = `${prog.current} of ${prog.total}`;
-    answerEl.value = "";
+    const draft = loadDraft();
+    answerEl.value = draft?.answer || "";
     $("#interim").textContent = "";
-    recorder.seconds = 0;
-    lastTest = null;
+    recorder.seconds = draft?.seconds || 0;
     updateMetrics();
     const isCode = turn.qtype === "coding" && turn.coding;
     $("#code-card").hidden = !isCode;
     $("#answer-title").textContent = isCode ? "Explain your approach and its complexity" : "Your answer";
-    if (isCode) { $("#code").value = turn.coding.starter || ""; $("#test-results").hidden = true; }
+    if (isCode) { $("#code").value = draft?.code ?? turn.coding.starter ?? ""; $("#test-results").hidden = true; }
     if (recorder.supported) $("#mic-hint").textContent = "Press the mic and take your time";
   }
 
@@ -968,6 +990,11 @@ async function renderInterview(id) {
     showTurn(ack);
     const spoken = [withGreeting ? iv.greeting : "", ack, turn.question].filter(Boolean).join(" ");
     await speak(spoken, orb, statusEl);
+  }
+
+  function lockInputs(on) {
+    sending = on;
+    answerEl.readOnly = $("#code").readOnly = $("#run-tests").disabled = on;
   }
 
   async function submit(skipped) {
@@ -982,14 +1009,18 @@ async function renderInterview(id) {
       return;
     }
     busy = true;
-    $$("#submit, #skip, #mic, #end").forEach((b) => (b.disabled = true));
-    if (isCode && !skipped && !lastTest) await runTests();
+    $$("#submit, #skip, #mic, #end, #run-tests").forEach((b) => (b.disabled = true));
+    lockInputs(true);
+    // Always test the code being submitted: it may have changed since "Run tests" was last clicked.
+    const tests = isCode && !skipped ? await runTests() : null;
     orb.classList.add("thinking");
     statusEl.innerHTML = `<span class="overlay-think"><span class="spinner dark"></span> Aria is thinking about your answer…</span>`;
     try {
-      const body = { answer, skipped, duration_sec: recorder.seconds > 0 ? Math.round(recorder.seconds * 10) / 10 : null };
-      if (isCode) Object.assign(body, { code, tests_passed: lastTest?.passed ?? 0, tests_total: lastTest?.total ?? turn.coding.tests.length });
+      const body = { idx: turn.idx, answer, skipped, duration_sec: recorder.seconds > 0 ? Math.round(recorder.seconds * 10) / 10 : null };
+      if (isCode) Object.assign(body, { code, tests_passed: tests?.passed ?? 0, tests_total: tests?.total ?? turn.coding.tests.length });
       const res = await api(`/api/interviews/${id}/answer`, { method: "POST", body });
+      localStorage.removeItem(draftKey);
+      lockInputs(false);
       orb.classList.remove("thinking");
       statusEl.textContent = "";
       if (res.done) {
@@ -1002,6 +1033,7 @@ async function renderInterview(id) {
       prog = res.progress;
       await ask(res.ack, false);
     } catch (err) {
+      lockInputs(false);
       orb.classList.remove("thinking");
       statusEl.textContent = "";
       toast(err.message, true);
@@ -1019,6 +1051,7 @@ async function renderInterview(id) {
     if (!confirm("End the interview now? You'll get a report for the questions you've answered.")) return;
     setMic(false);
     const res = await api(`/api/interviews/${id}/end`, { method: "POST" });
+    localStorage.removeItem(draftKey);
     location.hash = res.deleted ? "#/" : `#/report/${id}`;
   });
 

@@ -10,6 +10,8 @@ from pydantic import BaseModel, Field
 from . import analysis, ats, auth, config, db, interview as engine, llm, resume
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+JD_MAX = 8000  # shared, so a posting accepted by the ATS check also works for a tailored interview
+
 app = FastAPI(title="InterviewIQ", version="1.0")
 db.init()
 
@@ -199,7 +201,7 @@ def delete_resume(user: dict = Depends(auth.current_user)):
 # --------------------------------------------------------------------------- ATS score
 
 class AtsIn(BaseModel):
-    jd: str = Field(min_length=1, max_length=8000)
+    jd: str = Field(min_length=1, max_length=JD_MAX)
 
 
 @app.post("/api/ats")
@@ -221,7 +223,7 @@ class InterviewIn(BaseModel):
     n_questions: int = Field(5, ge=3, le=25)
     include_coding: bool = False
     persona: Literal["friendly", "neutral", "strict"] = "friendly"
-    jd: str = Field("", max_length=6000)
+    jd: str = Field("", max_length=JD_MAX)
     use_resume: bool = True
 
 
@@ -274,12 +276,16 @@ def interview_state(interview_id: int, user: dict = Depends(auth.current_user)):
 
 
 class AnswerIn(BaseModel):
+    idx: int | None = Field(None, ge=0)  # the question being answered, to catch stale tabs
     answer: str = Field("", max_length=12000)
     duration_sec: float | None = Field(None, ge=0, le=3600)
     code: str | None = Field(None, max_length=20000)
     tests_passed: int | None = Field(None, ge=0)
     tests_total: int | None = Field(None, ge=0)
     skipped: bool = False
+
+
+ALREADY_ANSWERED = "This question was already answered, maybe in another tab. Refresh the page to continue."
 
 
 @app.post("/api/interviews/{interview_id}/answer")
@@ -292,6 +298,8 @@ async def submit_answer(interview_id: int, body: AnswerIn, user: dict = Depends(
         current = next((t for t in turns if t["eval"] is None), None)
         if current is None:
             raise HTTPException(400, "No open question")
+        if body.idx is not None and body.idx != current["idx"]:
+            raise HTTPException(409, ALREADY_ANSWERED)
 
         answer = "" if body.skipped else body.answer.strip()
         metrics = analysis.delivery_metrics(answer, body.duration_sec)
@@ -304,9 +312,14 @@ async def submit_answer(interview_id: int, body: AnswerIn, user: dict = Depends(
                              and followups_used < max(1, math.ceil(len(iv["plan"]) / 2)))
 
         evaluation = await engine.evaluate(iv, current, answer, metrics, coding, follow_up_allowed, turns)
-        conn.execute("UPDATE turns SET answer=?, code=?, duration_sec=?, metrics_json=?, eval_json=? WHERE id=?",
-                     (answer, coding["code"] if coding else None, body.duration_sec, db.dumps(metrics),
-                      db.dumps(evaluation), current["id"]))
+        # Only the first of two simultaneous submissions may record its answer and move the interview on.
+        saved = conn.execute(
+            "UPDATE turns SET answer=?, code=?, duration_sec=?, metrics_json=?, eval_json=?"
+            " WHERE id=? AND eval_json IS NULL",
+            (answer, coding["code"] if coding else None, body.duration_sec, db.dumps(metrics),
+             db.dumps(evaluation), current["id"]))
+        if saved.rowcount == 0:
+            raise HTTPException(409, ALREADY_ANSWERED)
 
         next_idx = current["idx"] + 1
         if evaluation["action"] == "follow_up":

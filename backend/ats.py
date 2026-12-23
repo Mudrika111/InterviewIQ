@@ -10,7 +10,7 @@ import re
 from collections import Counter
 
 from . import llm
-from .resume import SKILL_VOCAB
+from .resume import ALIASES, SKILL_VOCAB, find_skills, has_skill
 
 STOPWORDS = set("""
 a about above across after again against all also am an and any are as at be because been before being below
@@ -25,6 +25,7 @@ responsible including include includes using use used new related relevant acros
 bonus nice familiarity familiar proficiency proficient demonstrated proven hands etc ensure help develop
 design build building write writing deploy deploying scalable services service tests testing maintain support
 collaborate communication communicate solutions solution products product systems system develop developing
+customer customers business people
 """.split())
 
 SECTIONS = {
@@ -39,33 +40,48 @@ def _norm(text: str) -> str:
     return re.sub(r"\s+", " ", text.lower())
 
 
-def _has(term: str, text: str) -> bool:
-    return re.search(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", text) is not None
-
-
 def jd_keywords(jd: str, limit: int = 25) -> list[str]:
     """Important terms in the JD: known skills first, then other repeated / technical-looking words."""
-    text = _norm(jd)
-    found = [s for s in SKILL_VOCAB if _has(s, text)]
-    words = re.findall(r"[a-z][a-z0-9+#.\-]{2,}", text)
-    counts = Counter(w.strip(".-") for w in words if w.strip(".-") not in STOPWORDS)
-    # Words written with special characters (c++, node.js, ci/cd) or repeated in the JD are likely requirements.
-    extra = [w for w, n in counts.most_common() if (n >= 2 or re.search(r"[+#.]", w)) and len(w) > 2
-             and not any(w in f or f in w for f in found)]
-    return (found + extra)[:limit]
+    found = find_skills(jd)
+    known = {*SKILL_VOCAB, *(a for names in ALIASES.values() for a in names)}
+    counts: Counter = Counter()
+    forms: dict[str, set[str]] = {}
+    for raw in re.findall(r"[A-Za-z][A-Za-z0-9+#.\-]{2,}", jd):
+        raw = raw.strip(".-")
+        counts[raw.lower()] += 1
+        forms.setdefault(raw.lower(), set()).add(raw)
+
+    def is_requirement(w: str, n: int) -> bool:
+        if len(w) < 3 or w in STOPWORDS or w in known or any(w in f or f in w for f in found):
+            return False
+        if re.search(r"[+#]", w) or w.endswith(".js"):
+            return True
+        if n < 2 or "." in w:  # "e.g", "acme.com"
+            return False
+        # Repeated but only ever written "Acme": a company name or a heading, not a requirement.
+        return not all(f.istitle() for f in forms[w])
+
+    return (found + [w for w, n in counts.most_common() if is_requirement(w, n)])[:limit]
+
+
+def _has_phone(text: str) -> bool:
+    # Date ranges such as "2019 - 2023" must not pass as phone numbers.
+    text = re.sub(r"\b(?:19|20)\d\d[ \t]*[-\u2013\u2014][ \t]*(?:19|20)\d\d\b", "|", text)
+    return any(10 <= len(re.sub(r"\D", "", m)) <= 15
+               for m in re.findall(r"\+?\(?\d[\d \t\-().]{8,}\d", text))
 
 
 def heuristic_check(resume_text: str, jd: str) -> dict:
     resume = _norm(resume_text)
     keywords = jd_keywords(jd)
-    matched = [k for k in keywords if _has(k, resume)]
+    matched = [k for k in keywords if has_skill(k, resume_text)]
     missing = [k for k in keywords if k not in matched]
     keyword_pct = round(100 * len(matched) / len(keywords)) if keywords else 50
 
     sections = {name: bool(re.search(rx, resume)) for name, rx in SECTIONS.items()}
     words = len(resume.split())
     has_email = bool(re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", resume_text))
-    has_phone = bool(re.search(r"(\+?\d[\d\s\-()]{8,}\d)", resume_text))
+    has_phone = _has_phone(resume_text)
     numbers = len(re.findall(r"\b\d+(\.\d+)?\s?(%|x|\+|k|users|ms|hrs?|hours|days)", resume))
 
     format_pct = round(

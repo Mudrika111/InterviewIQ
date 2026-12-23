@@ -1,5 +1,6 @@
 """SQLite storage. A single file in data/, no database server needed."""
 import json
+import logging
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -67,6 +68,11 @@ def now() -> str:
 def init() -> None:
     with connect() as conn:
         conn.executescript(SCHEMA)
+        try:
+            conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS turns_interview_idx ON turns (interview_id, idx)")
+        except sqlite3.IntegrityError:
+            # An older database already holds duplicates. Keep the data; submit_answer still blocks new ones.
+            logging.getLogger("interviewiq.db").warning("Duplicate turns found; unique index not created")
 
 
 @contextmanager
