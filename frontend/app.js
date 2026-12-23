@@ -89,6 +89,7 @@ const routes = [
   [/^#\/login$/, renderAuth, false],
   [/^#\/?$/, renderDashboard, true],
   [/^#\/new$/, renderSetup, true],
+  [/^#\/ats$/, renderAts, true],
   [/^#\/interview\/(\d+)$/, renderInterview, true],
   [/^#\/report\/(\d+)$/, renderReport, true],
 ];
@@ -119,7 +120,7 @@ function updateNav(hash) {
   if (!state.me) return;
   $("#nav-user").textContent = state.me.name;
   $$(".nav-links a").forEach((a) => a.classList.toggle("active",
-    (a.dataset.route === "dashboard" && (hash === "#/" || hash === "")) || (a.dataset.route === "new" && hash === "#/new")));
+    (a.dataset.route === "dashboard" && (hash === "#/" || hash === "")) || (a.dataset.route === "new" && hash === "#/new") || (a.dataset.route === "ats" && hash === "#/ats")));
   const pill = $("#ai-pill");
   if (state.config) {
     pill.textContent = state.config.ai ? `AI: ${state.config.provider} · ${state.config.model}` : "Offline scoring mode";
@@ -257,7 +258,7 @@ async function renderDashboard() {
   app.innerHTML = `
     <div class="hero">
       <div><h1>Welcome back, ${esc(first)} 👋</h1><p class="muted" style="margin:0">${stats.count ? `You've completed ${stats.count} mock interview${stats.count > 1 ? "s" : ""}. Keep the streak going.` : "Ready for your first mock interview? It takes about 10 minutes."}</p></div>
-      <div class="row">${active ? `<a class="btn ghost" href="#/interview/${active.id}">Resume unfinished interview</a>` : ""}<a class="btn lg" href="#/new">＋ Start a mock interview</a></div>
+      <div class="row">${active ? `<a class="btn ghost" href="#/interview/${active.id}">Resume unfinished interview</a>` : ""}<a class="btn ghost lg" href="#/ats">🎯 Check ATS score</a><a class="btn lg" href="#/new">＋ Start a mock interview</a></div>
     </div>
     <div class="grid g4">
       <div class="card stat"><div class="label">Interviews completed</div><div class="value">${stats.count}</div></div>
@@ -330,6 +331,81 @@ function bindResume(onChange) {
   });
 }
 
+// ------------------------------------------------------------------ ATS score
+
+const ATS_LABELS = { keywords: "Keywords", skills: "Skills", experience: "Experience", education: "Education", formatting: "Formatting" };
+
+function renderAts() {
+  app.innerHTML = `
+  <div class="setup">
+    <h1>ATS resume score</h1>
+    <p class="muted">See how well your resume matches a job description the way an Applicant Tracking System and a recruiter would, and what to fix.</p>
+    <div class="card mt" id="resume-card">${resumeCard(state.me.profile)}</div>
+    <div class="card mt stack">
+      <label class="field">Job description
+        <textarea id="ats-jd" style="min-height:180px" placeholder="Paste the full job description here: responsibilities, requirements, nice-to-haves…">${esc(localStorage.getItem("iq_last_jd") || "")}</textarea></label>
+      <div class="row" style="justify-content:flex-end"><button class="btn lg" id="ats-run">🎯 Check ATS score</button></div>
+    </div>
+    <div id="ats-result"></div>
+  </div>`;
+  bindResume();
+
+  $("#ats-run").addEventListener("click", async () => {
+    const jd = $("#ats-jd").value.trim();
+    if (!state.me.profile) { toast("Upload your resume first", true); return; }
+    if (!jd) { toast("Paste a job description first", true); return; }
+    localStorage.setItem("iq_last_jd", jd);
+    const btn = $("#ats-run");
+    const out = $("#ats-result");
+    btn.disabled = true;
+    out.innerHTML = `<div class="card mt"><div class="center-load" style="min-height:160px"><div class="spinner dark"></div><div>${state.config.ai ? "AI is comparing your resume with the job description…" : "Comparing your resume with the job description…"}</div></div></div>`;
+    try {
+      const r = await api("/api/ats", { method: "POST", body: { jd } });
+      out.innerHTML = atsResult(r);
+      $("#ats-practice")?.addEventListener("click", () => { sessionStorage.setItem("iq_jd", jd); location.hash = "#/new"; });
+      out.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (err) {
+      out.innerHTML = "";
+      toast(err.message, true);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
+function atsResult(r) {
+  const bars = Object.entries(ATS_LABELS).filter(([k]) => r.breakdown[k] != null).map(([k, label]) => {
+    const v = r.breakdown[k];
+    const cls = v >= 75 ? "good" : v >= 50 ? "warn" : "bad";
+    return `<div class="bar-row"><span>${label}</span><div class="bar ${cls}"><i style="width:${v}%"></i></div><b>${v}</b></div>`;
+  }).join("");
+  const chips = (list, cls) => list.length ? list.map((k) => `<span class="chip ${cls}">${esc(k)}</span>`).join("") : '<span class="muted small">None</span>';
+  const li = (list) => list.map((x) => `<li>${esc(x)}</li>`).join("");
+  return `
+  <div class="card mt">
+    <div class="report-head">
+      ${ring(r.score)}
+      <div>
+        <h2 style="margin:0 0 6px">${esc(r.verdict)}</h2>
+        <p class="muted" style="margin:0 0 12px">${esc(r.summary)}</p>
+        <div class="stack">${bars}</div>
+        <p class="small muted" style="margin-bottom:0">Exact keyword match: ${r.checks.keyword_match}% · ${r.checks.word_count} words · analysed by ${esc(r.analysed_by)}</p>
+      </div>
+    </div>
+  </div>
+  <div class="grid g2 mt">
+    <div class="card"><h3>✓ Matched keywords</h3><div class="chips">${chips(r.matched_keywords, "good")}</div></div>
+    <div class="card"><h3>✗ Missing keywords</h3><p class="small muted">Add these only where they are true for you.</p><div class="chips">${chips(r.missing_keywords, "bad")}</div></div>
+  </div>
+  <div class="grid g2 mt">
+    ${r.strengths.length ? `<div class="card"><h3>Strengths</h3><ul class="clean">${li(r.strengths)}</ul></div>` : ""}
+    <div class="card ${r.strengths.length ? "" : "span2"}"><h3>How to improve</h3><ul class="clean">${li(r.improvements)}</ul></div>
+  </div>
+  ${r.bullet_rewrites.length ? `<div class="card mt"><h3>Suggested rewrites</h3>${r.bullet_rewrites.map((b) => `
+    <div class="mt small">${b.before ? `<div class="muted">Before: ${esc(b.before)}</div>` : ""}<div><b>After:</b> ${esc(b.after)}</div></div>`).join("")}</div>` : ""}
+  <div class="row mt" style="justify-content:flex-end"><button class="btn lg" id="ats-practice">🎤 Practice an interview for this job →</button></div>`;
+}
+
 // ------------------------------------------------------------------ setup
 
 function segmented(name, options, value) {
@@ -377,6 +453,9 @@ function renderSetup() {
     </div>
     <div class="row mt" style="justify-content:flex-end"><a class="btn ghost" href="#/">Cancel</a><button class="btn lg" id="start">Start interview →</button></div>
   </div>`;
+
+  const handoff = sessionStorage.getItem("iq_jd");
+  if (handoff) { $("#jd").value = handoff; sessionStorage.removeItem("iq_jd"); }
 
   bindResume((profile) => {
     const cb = $("#use-resume");
